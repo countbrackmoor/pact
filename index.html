@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pact">
+<title>Pact — gorgon.live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IM+Fell+English+SC&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0b09;--panel:#15120e;--panel2:#1b1712;--line:#2d271f;--line2:#3a3228;
+  --gold:#c9a84c;--gold2:#e2c675;--cream:#e8e6dc;--muted:#8d8576;
+  --paper:#f2e9d6;--ink:#1d1813;--inkm:#5b5044;--wax:#7d1d1d;--wax2:#9b2a2a;
+  --ok:#8fb373;--warn:#d6a04a;--err:#d0664f;
+}
+html,body{background:var(--bg);color:var(--cream)}
+body{font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.mono{font-family:'Space Mono',ui-monospace,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--gold)}
+.wrap{max-width:1260px;margin:0 auto;padding:28px 20px 90px}
+
+/* top bar */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:26px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:14px;cursor:pointer}
+.brand h1{font-family:'IM Fell English SC',serif;font-weight:400;font-size:46px;letter-spacing:.06em;color:var(--gold);line-height:1}
+.brand .sub{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.sp{flex:1}
+
+.btn{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;border:1px solid var(--line2);background:var(--panel);color:var(--cream);border-radius:2px;transition:border-color .15s,color .15s,background .15s;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.gold{background:var(--gold);color:#16120b;border-color:var(--gold)}
+.btn.gold:hover{background:var(--gold2);color:#16120b}
+.btn.wax{background:var(--wax);border-color:var(--wax2);color:#f6e8e1}
+.btn.wax:hover{background:var(--wax2);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger:hover{border-color:var(--err);color:var(--err)}
+.btn.sm{padding:6px 10px;font-size:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.lbl{display:block;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mute{color:var(--muted)}
+
+/* banners */
+.banner{border:1px solid var(--line2);background:var(--panel);padding:12px 16px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:17px}
+.banner .mono{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.banner.warn{border-color:#5a4520}
+.banner.warn .mono{color:var(--warn)}
+.banner.gold{border-color:#5d4d22}
+.banner.gold .mono{color:var(--gold)}
+.banner.wax{border-color:#5b1a1a}
+.banner.wax .mono{color:#e08a7a}
+
+/* home */
+.hero{max-width:760px;margin:40px auto 30px;text-align:center}
+.hero h2{font-family:'IM Fell English SC',serif;font-weight:400;font-size:40px;color:var(--cream);line-height:1.1;margin-bottom:14px}
+.hero p{color:var(--muted);font-size:20px;margin-bottom:26px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:900px;margin:30px auto 0}
+.step{border:1px solid var(--line);padding:18px;background:var(--panel);text-align:left}
+.step .mono{color:var(--gold);font-size:10.5px;letter-spacing:.16em}
+.step p{color:var(--muted);font-size:17px;margin-top:6px}
+.grp{margin-bottom:30px}
+.grp-h{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.grp-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pcard{display:flex;gap:14px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);padding:16px;transition:border-color .15s,background .15s}
+.pcard:hover{border-color:var(--gold);background:var(--panel2)}
+.pcard .seal{flex:none}
+.pcard h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;line-height:1.15;color:var(--cream)}
+.pcard .meta{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+.chip{display:inline-block;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--line2);color:var(--muted);margin-bottom:6px}
+.chip.signed{border-color:#5d4d22;color:var(--gold)}
+.chip.draft{border-color:var(--line2)}
+.chip.fulfilled{border-color:#3d5230;color:var(--ok)}
+.chip.released{border-color:#4a2424;color:#c98172}
+
+/* split layout */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:start}
+.sticky{position:-webkit-sticky;position:sticky;top:18px}
+@media (max-width:960px){.split{grid-template-columns:1fr}.sticky{position:static}}
+
+/* form */
+.sec{border:1px solid var(--line);background:var(--panel);padding:18px 18px 8px;margin-bottom:16px}
+.sec-h{font-family:'IM Fell English SC',serif;font-size:24px;color:var(--gold);margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.sec-h small{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.fld{display:block;margin-bottom:12px}
+input[type=text],input[type=date],input[type=number],textarea,select,input:not([type]){width:100%;background:#0f0d0a;border:1px solid var(--line2);color:var(--cream);font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;padding:8px 11px;border-radius:2px;min-height:42px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+input[type=date]{display:block}
+textarea{min-height:64px;resize:vertical;line-height:1.35}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+::placeholder{color:#5f574b}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:10px}
+@media (max-width:520px){.g3{grid-template-columns:1fr 1fr}}
+.hint{font-size:15px;color:var(--muted);margin:-4px 0 12px;font-style:italic}
+
+.clause{border:1px solid var(--line2);background:#110f0c;padding:14px 14px 4px;margin-bottom:12px}
+.cl-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.art{font-family:'IM Fell English SC',serif;font-size:19px;color:var(--cream);white-space:nowrap}
+.cl-h select{width:auto;min-height:32px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 28px 4px 9px;background-position:calc(100% - 15px) 13px,calc(100% - 10px) 13px;color:var(--gold)}
+.icon{font-family:'Space Mono',monospace;font-size:13px;width:30px;height:30px;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.icon:hover{border-color:var(--gold);color:var(--gold)}
+.icon.x:hover{border-color:var(--err);color:var(--err)}
+.icon:disabled{opacity:.3}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.extra{border-top:1px dashed var(--line2);padding-top:10px;margin-top:2px}
+
+.counsel{border:1px solid var(--line);padding:14px 16px;margin-bottom:16px;background:var(--panel)}
+.counsel .lbl{color:var(--gold)}
+.counsel ul{list-style:none}
+.counsel li{font-size:16.5px;padding:5px 0 5px 22px;position:relative;border-top:1px solid var(--line)}
+.counsel li:first-child{border-top:0}
+.counsel li::before{position:absolute;left:0;top:7px;font-family:'Space Mono',monospace;font-size:11px}
+.counsel li.err::before{content:"✕";color:var(--err)}
+.counsel li.warn::before{content:"!";color:var(--warn);left:4px}
+.counsel li.note::before{content:"·";color:var(--muted);left:4px;font-size:16px;top:3px}
+.counsel li.ok::before{content:"✓";color:var(--ok)}
+
+/* document */
+.doc{background:var(--paper);color:var(--ink);padding:52px 54px 40px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.55);background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 60%),radial-gradient(ellipse at 85% 90%,rgba(120,90,40,.10),transparent 55%)}
+.doc::before{content:"";position:absolute;top:14px;left:14px;right:14px;bottom:14px;border:3px double rgba(29,24,19,.32);pointer-events:none}
+.doc-kicker{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--inkm);text-align:center}
+.doc h1{font-family:'IM Fell English SC',serif;font-weight:400;font-size:40px;line-height:1.08;text-align:center;margin:10px 0 6px;word-wrap:break-word}
+.doc-rule{height:1px;background:rgba(29,24,19,.4);margin:14px auto 20px;width:60%;position:relative}
+.doc-rule::after{content:"❦";position:absolute;left:50%;top:-12px;-webkit-transform:translate3d(-50%,0,0);transform:translate3d(-50%,0,0);background:var(--paper);padding:0 10px;font-size:16px;color:var(--inkm)}
+.doc p{font-size:18.5px;margin-bottom:10px}
+.doc h2{font-family:'Space Mono',monospace;font-weight:700;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--inkm);margin:22px 0 10px;border-bottom:1px solid rgba(29,24,19,.2);padding-bottom:5px}
+.articles{list-style:none}
+.articles li{margin-bottom:14px}
+.art-n{font-family:'IM Fell English SC',serif;font-size:18px;color:var(--wax)}
+.articles .why{font-style:italic;color:var(--inkm);font-size:17px;margin:-4px 0 6px 16px}
+.articles .slip{font-size:17px;margin:-2px 0 6px 16px;color:var(--inkm)}
+.articles .slip span{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.blank{display:inline-block;min-width:80px;border-bottom:1px solid rgba(29,24,19,.5);color:transparent;line-height:1}
+.empty{color:var(--inkm);font-style:italic}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px}
+.sig-img{height:70px;display:flex;align-items:flex-end}
+.sig-img img{max-height:76px;max-width:100%}
+.sig-line{border-bottom:1px solid var(--ink);margin-bottom:5px}
+.sig-name{font-weight:600;font-size:18px}
+.sig-cap{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkm)}
+.seal-row{display:flex;align-items:center;gap:18px;margin-top:26px}
+.seal-row .seal{-webkit-filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));flex:none}
+.hash{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:var(--inkm);line-height:1.7;word-break:break-all}
+.doc-foot{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--inkm);text-align:center;margin-top:22px;opacity:.75}
+@media (max-width:560px){.doc{padding:38px 26px 30px}.doc h1{font-size:31px}.sigs{grid-template-columns:1fr;gap:18px}}
+
+/* ledger */
+.lc{border:1px solid var(--line);background:var(--panel);padding:16px;margin-bottom:12px}
+.lc-h{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.lc-t{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid #4d4020;padding:2px 6px}
+.lc-s{font-size:19px;color:var(--cream);margin-bottom:8px}
+.lc-big{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.lc-big .n{font-family:'IM Fell English SC',serif;font-size:44px;line-height:1;color:var(--cream)}
+.lc-big .u{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lc.ok .lc-big .n{color:var(--ok)}
+.lc.over .lc-big .n{color:var(--err)}
+.lc.pend .lc-big .n{color:var(--muted)}
+.bar{height:4px;background:var(--line);margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.lc.ok .bar i{background:var(--ok)}
+.lc.over .bar i{background:var(--err)}
+.lc-sub{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
+.logs{list-style:none;font-size:16px}
+.logs li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.logs li:first-child{border-top:0}
+.logs .k{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;width:64px;flex:none}
+.logs .k.slip{color:var(--err)}
+.logs .k.done{color:var(--ok)}
+.letter{white-space:pre-wrap;font-style:italic;font-size:19px;border-left:2px solid var(--wax);padding:6px 0 6px 14px;margin-top:8px}
+details summary{cursor:pointer;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);list-style:none;padding:4px 0}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{color:var(--gold);margin-bottom:8px}
+
+/* overlay */
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(5,4,3,.86);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 14px}
+.ov-card{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line2);padding:22px}
+.ov-h{font-family:'IM Fell English SC',serif;font-size:30px;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.sign-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start}
+@media (max-width:900px){.sign-grid{grid-template-columns:1fr}}
+.padwrap{position:relative;margin-bottom:14px}
+.padwrap canvas{display:block;width:100%;height:170px;background:var(--paper);border:1px solid var(--line2);touch-action:none;-ms-touch-action:none;cursor:crosshair}
+.padwrap.sm canvas{height:130px}
+.padwrap .padline{position:absolute;left:18px;right:18px;bottom:34px;border-bottom:1px solid rgba(29,24,19,.35);pointer-events:none}
+.padwrap .padx{position:absolute;left:18px;bottom:38px;color:rgba(29,24,19,.45);font-size:20px;pointer-events:none}
+.padwrap .btn{position:absolute;right:8px;top:8px;background:rgba(242,233,214,.9);color:var(--ink);border-color:rgba(29,24,19,.3)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:17.5px;margin:6px 0 16px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:#7d1d1d;flex:none}
+
+#toast{position:fixed;left:50%;bottom:26px;-webkit-transform:translate3d(-50%,20px,0);transform:translate3d(-50%,20px,0);background:#1f1a13;border:1px solid var(--gold);color:var(--cream);font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.08em;padding:11px 16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:90vw;text-align:center}
+#toast.on{opacity:1;-webkit-transform:translate3d(-50%,0,0);transform:translate3d(-50%,0,0)}
+#print{display:none}
+
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important}
+  body>*{display:none!important}
+  body>#print{display:block!important}
+  #print .doc{box-shadow:none;background:#fff;background-image:none;padding:12mm 13mm 8mm}
+  #print .doc-rule::after{background:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .articles li,.sigs,.seal-row{break-inside:avoid;page-break-inside:avoid}
+}
+@media (max-width:720px){.steps{grid-template-columns:1fr}.brand h1{font-size:38px}.hero h2{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="print"></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+<script src="../nav.js" onerror="this.remove()"></script>
+<script>
+(function(){
+'use strict';
+
+/* ───────── storage ───────── */
+var KEY = 'pact.store';
+var SCHEMA = 1;
+
+function blankStore(){ return { schema: SCHEMA, pacts: [], meta: { lastExport: null } }; }
+function migrate(s){
+  if (!s || typeof s !== 'object') return blankStore();
+  if (!s.schema) s.schema = 1;
+  // Future: if (s.schema === 1) { ...transform...; s.schema = 2; }
+  if (!Array.isArray(s.pacts)) s.pacts = [];
+  if (!s.meta || typeof s.meta !== 'object') s.meta = { lastExport: null };
+  s.pacts.forEach(function(p){
+    p.clauses = Array.isArray(p.clauses) ? p.clauses : [];
+    p.log = Array.isArray(p.log) ? p.log : [];
+    p.history = Array.isArray(p.history) ? p.history : [];
+    p.stakes = p.stakes || { reward: '', forfeit: '' };
+    p.witness = p.witness || { name: '', sig: null, at: null };
+    if (typeof p.coolingOff !== 'number') p.coolingOff = 72;
+    if (!p.version) p.version = 1;
+  });
+  return s;
+}
+function load(){
+  try { var raw = localStorage.getItem(KEY); return raw ? migrate(JSON.parse(raw)) : blankStore(); }
+  catch (e) { return blankStore(); }
+}
+var store = load();
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(store)); }
+  catch (e) { toast('Storage unavailable or full — export a backup now.'); }
+}
+
+/* ───────── utils ───────── */
+function $(s){ return document.querySelector(s); }
+var app = $('#app');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function isoOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function parseD(s){ if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; var a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+function fmtD(s){ var d = parseD(s); return d ? d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
+function fmtShort(s){ var d = parseD(s); return d ? d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+function fmtDT(iso){ var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+function addDays(s, n){ var d = parseD(s); if (!d) return ''; d.setDate(d.getDate() + n); return isoOf(d); }
+function addMonths(s, n){
+  var d = parseD(s); if (!d) return '';
+  var y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+  var last = new Date(y, m + 1, 0).getDate();
+  return isoOf(new Date(y, m, Math.min(day, last)));
+}
+function diffDays(a, b){ var x = parseD(a), y = parseD(b); if (!x || !y) return 0; return Math.round((y - x) / 864e5); }
+var ROM = [['M',1000],['CM',900],['D',500],['CD',400],['C',100],['XC',90],['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]];
+function roman(n){ var r = ''; ROM.forEach(function(p){ while (n >= p[1]) { r += p[0]; n -= p[1]; } }); return r; }
+var NW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+function numW(n){ n = Number(n); return (n >= 0 && n <= 20) ? NW[n] : String(n); }
+function plural(n, w){ return n + ' ' + w + (Number(n) === 1 ? '' : 's'); }
+function initials(name){
+  var w = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '·';
+  return (w.length === 1 ? w[0].slice(0, 2) : w.slice(0, 3).map(function(x){ return x[0]; }).join('')).toUpperCase();
+}
+function normName(s){ return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+function safeImg(s){ return (typeof s === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s)) ? s : ''; }
+var toastT;
+function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2800); }
+function download(name, text, type){
+  var blob = new Blob([text], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+
+/* hashing — SHA-256 via WebCrypto (needs https); FNV-1a fallback, labelled */
+function fnv(str){
+  var h1 = 0x811c9dc5, h2 = 0x01000193, out = '';
+  for (var r = 0; r < 8; r++) {
+    var h = (h1 ^ (r * 0x9e3779b1)) >>> 0;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, h2) >>> 0; }
+    out += h.toString(16).padStart(8, '0');
+  }
+  return out;
+}
+function digest(str){
+  if (window.crypto && crypto.subtle && window.TextEncoder) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+      return { algo: 'SHA-256', hex: Array.prototype.map.call(new Uint8Array(buf), function(b){ return b.toString(16).padStart(2, '0'); }).join('') };
+    });
+  }
+  return Promise.resolve({ algo: 'FNV-1a', hex: fnv(str) });
+}
+function sortedObj(o){ var r = {}; Object.keys(o).sort().forEach(function(k){ r[k] = o[k]; }); return r; }
+function canonical(p){
+  return JSON.stringify({
+    version: p.version, title: (p.title || '').trim(), party: (p.party || '').trim(),
+    clauses: p.clauses.map(sortedObj),
+    stakes: { reward: (p.stakes.reward || '').trim(), forfeit: (p.stakes.forfeit || '').trim() },
+    witness: { name: (p.witness.name || '').trim(), sig: p.witness.sig || null, at: p.witness.at || null },
+    coolingOff: p.coolingOff, reviewDate: p.reviewDate || '', letter: (p.letter || '').trim(),
+    signature: p.signature
+  });
+}
+
+/* ───────── model ───────── */
+var TYPES = {
+  quit:     { label: 'Quit',     hint: 'Abstain from something — for a term, or forever.' },
+  start:    { label: 'Start',    hint: 'Begin something on a fixed date.' },
+  habit:    { label: 'Habit',    hint: 'Do something N times per period, for a set duration.' },
+  limit:    { label: 'Limit',    hint: 'Cap something at N per period.' },
+  deadline: { label: 'Deadline', hint: 'Accomplish something by a date.' },
+  custom:   { label: 'Custom',   hint: 'Write the article in your own words.' }
+};
+var COOL = [[0, 'None'], [24, '24 hours'], [72, '72 hours'], [168, '7 days'], [720, '30 days']];
+function coolLabel(h){ var f = COOL.filter(function(c){ return c[0] === h; })[0]; return f ? f[1] : h + ' hours'; }
+var PER = [['day', 'day'], ['week', 'week'], ['month', 'month']];
+
+function newClause(type){
+  var t = todayISO();
+  var base = { id: uid(), type: type, why: '', slip: '' };
+  switch (type) {
+    case 'quit':     base.subject = ''; base.from = t; base.untilMode = 'forever'; base.until = ''; break;
+    case 'start':    base.subject = ''; base.on = t; break;
+    case 'habit':    base.subject = ''; base.count = 3; base.per = 'week'; base.from = t; base.dur = 3; base.durUnit = 'months'; break;
+    case 'limit':    base.subject = ''; base.count = 1; base.per = 'week'; base.from = t; base.untilMode = 'forever'; base.until = ''; break;
+    case 'deadline': base.subject = ''; base.by = ''; break;
+    default:         base.type = 'custom'; base.text = '';
+  }
+  return base;
+}
+function newPact(){
+  var now = new Date().toISOString();
+  return { id: uid(), title: '', party: '', status: 'draft', version: 1, createdAt: now, updatedAt: now,
+    clauses: [newClause('habit')], stakes: { reward: '', forfeit: '' }, witness: { name: '', sig: null, at: null },
+    coolingOff: 72, reviewDate: '', letter: '', signature: null, seal: null, sealAlgo: null, signedAt: null,
+    pending: null, history: [], log: [], closedAt: null };
+}
+function touch(p){ p.updatedAt = new Date().toISOString(); }
+function habitEnd(c){ if (!c.from || !(c.dur > 0)) return ''; return c.durUnit === 'weeks' ? addDays(c.from, 7 * c.dur) : addMonths(c.from, c.dur); }
+function clauseEnd(c){
+  if (c.type === 'habit') return habitEnd(c);
+  if ((c.type === 'quit' || c.type === 'limit') && c.untilMode === 'date') return c.until;
+  if (c.type === 'deadline') return c.by;
+  if (c.type === 'start') return c.on;
+  return '';
+}
+function clauseComplete(c){
+  var s = (c.subject || '').trim().length > 0;
+  switch (c.type) {
+    case 'quit': case 'limit':
+      if (c.type === 'limit' && !(Number(c.count) >= 0 && c.count !== '')) return false;
+      return s && !!parseD(c.from) && (c.untilMode !== 'date' || (!!parseD(c.until) && c.until > c.from));
+    case 'start': return s && !!parseD(c.on);
+    case 'habit': return s && Number(c.count) >= 1 && !!parseD(c.from) && Number(c.dur) >= 1;
+    case 'deadline': return s && !!parseD(c.by);
+    default: return (c.text || '').trim().length > 0;
+  }
+}
+
+/* ───────── prose ───────── */
+var BL = '<span class="blank">____________</span>';
+function D(s){ return parseD(s) ? '<b>' + fmtD(s) + '</b>' : BL; }
+function clauseSentence(c){
+  var S = (c.subject || '').trim() ? esc(c.subject.trim()) : BL;
+  var n = Number(c.count);
+  switch (c.type) {
+    case 'quit':
+      return 'The Undersigned shall abstain from ' + S + ', beginning ' + D(c.from) + ', ' + (c.untilMode === 'date' ? 'until ' + D(c.until) : 'in perpetuity') + '.';
+    case 'start':
+      return 'The Undersigned shall begin ' + S + ' on ' + D(c.on) + '.';
+    case 'habit':
+      return 'The Undersigned shall ' + S + ' no fewer than ' + (c.count !== '' ? numW(n) + ' (' + n + ') time' + (n === 1 ? '' : 's') : BL) + ' per ' + c.per + ', from ' + D(c.from) + ' until ' + D(habitEnd(c)) + '.';
+    case 'limit':
+      return 'The Undersigned shall have no more than ' + (c.count !== '' ? numW(n) + ' (' + n + ')' : BL) + ' ' + S + ' per ' + c.per + ', beginning ' + D(c.from) + ', ' + (c.untilMode === 'date' ? 'until ' + D(c.until) : 'in perpetuity') + '.';
+    case 'deadline':
+      return 'The Undersigned shall, on or before ' + D(c.by) + ', ' + S + '.';
+    default:
+      return (c.text || '').trim() ? esc(c.text.trim()) : BL;
+  }
+}
+function clauseShort(c){
+  var s = (c.subject || '').trim();
+  switch (c.type) {
+    case 'quit': return 'Abstain from ' + s;
+    case 'start': return 'Begin ' + s;
+    case 'habit': return s.charAt(0).toUpperCase() + s.slice(1) + ' · ' + c.count + '× per ' + c.per;
+    case 'limit': return 'Max ' + c.count + ' ' + s + ' per ' + c.per;
+    case 'deadline': return s.charAt(0).toUpperCase() + s.slice(1);
+    default: return (c.text || '').trim();
+  }
+}
+
+/* seal — deterministic wax blob shaped by the hash */
+var sealN = 0;
+function sealSVG(hash, inits, size){
+  size = size || 112;
+  var h = hash || '7d1d1d000000000000000000000000000000000000000000000000000000000';
+  var N = 30, pts = [], i;
+  for (i = 0; i < N; i++) {
+    var a = i / N * Math.PI * 2, v = parseInt(h[i % h.length], 16) / 15;
+    var r = 45.5 + v * 5.5;
+    pts.push([60 + Math.cos(a) * r, 60 + Math.sin(a) * r]);
+  }
+  var pm = pts[N - 1], p0 = pts[0];
+  var d = 'M' + ((pm[0] + p0[0]) / 2).toFixed(1) + ' ' + ((pm[1] + p0[1]) / 2).toFixed(1);
+  for (i = 0; i < N; i++) {
+    var p = pts[i], q = pts[(i + 1) % N];
+    d += ' Q' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' ' + ((p[0] + q[0]) / 2).toFixed(1) + ' ' + ((p[1] + q[1]) / 2).toFixed(1);
+  }
+  d += 'Z';
+  var id = 'sl' + (++sealN);
+  var ring = hash ? 'SEALED · ' + h.slice(0, 4) + ' ' + h.slice(4, 8) + ' ' + h.slice(8, 12) + ' ' + h.slice(12, 16) : 'UNSEALED · DRAFT · UNSEALED';
+  var op = hash ? 1 : .38;
+  return '<svg class="seal" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" width="' + size + '" height="' + size + '" role="img" aria-label="Wax seal" style="opacity:' + op + '">' +
+    '<defs><radialGradient id="' + id + 'g" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#b03a35"/><stop offset=".55" stop-color="#7d1d1d"/><stop offset="1" stop-color="#4a0f0f"/></radialGradient>' +
+    '<path id="' + id + 'c" d="M60 60 m-31 0 a31 31 0 1 1 62 0 a31 31 0 1 1 -62 0"/></defs>' +
+    '<path d="' + d + '" fill="url(#' + id + 'g)"/>' +
+    '<circle cx="60" cy="60" r="39" fill="none" stroke="#3f0b0b" stroke-width="1.6" opacity=".75"/>' +
+    '<circle cx="60" cy="60" r="23.5" fill="none" stroke="#d27a68" stroke-width=".8" opacity=".55"/>' +
+    '<text font-family="Space Mono, monospace" font-size="6" letter-spacing="1.3" fill="#efc2b3" opacity=".9"><textPath href="#' + id + 'c" xlink:href="#' + id + 'c">' + esc(ring.toUpperCase()) + '</textPath></text>' +
+    '<text x="60" y="68" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="' + (inits.length > 2 ? 17 : 22) + '" fill="#f5d6ca" opacity=".92">' + esc(inits) + '</text>' +
+    '</svg>';
+}
+
+function docHTML(p, o){
+  o = o || {};
+  var party = (p.party || '').trim() ? esc(p.party.trim()) : '<span class="blank" style="min-width:160px">_</span>';
+  var title = esc((p.title || '').trim() || 'A Personal Pact');
+  var signedOn = p.signedAt ? fmtD(isoOf(new Date(p.signedAt))) : '';
+  var arts = p.clauses.map(function(c, i){
+    return '<li><div class="art-n">Article ' + roman(i + 1) + '</div><p>' + clauseSentence(c) + '</p>' +
+      ((c.why || '').trim() ? '<p class="why">Whereas ' + esc(c.why.trim()) + '</p>' : '') +
+      ((c.slip || '').trim() ? '<p class="slip"><span>Lapse protocol —</span> ' + esc(c.slip.trim()) + '</p>' : '') + '</li>';
+  }).join('') || '<li class="empty">No articles yet.</li>';
+  var st = p.stakes || {};
+  var stakes = ((st.reward || '').trim() || (st.forfeit || '').trim()) ?
+    '<h2>Stakes</h2>' +
+    ((st.reward || '').trim() ? '<p><b>If honored,</b> ' + esc(st.reward.trim()) + '</p>' : '') +
+    ((st.forfeit || '').trim() ? '<p><b>If broken,</b> ' + esc(st.forfeit.trim()) + '</p>' : '') : '';
+  var terms = '<h2>Terms</h2><p>' + (p.coolingOff > 0
+    ? 'This pact may be amended or released only by formal request, followed by a cooling-off period of <b>' + coolLabel(p.coolingOff) + '</b>. Impulse is not grounds.'
+    : 'This pact may be amended or released at any time by formal request.') + '</p>' +
+    (p.reviewDate ? '<p>The Undersigned shall review this pact on ' + D(p.reviewDate) + '.</p>' : '') +
+    ((p.letter || '').trim() ? '<p>A sealed letter from the Undersigned to the Undersigned is appended, to be opened ' + (p.reviewDate ? 'on ' + D(p.reviewDate) : 'at review') + '.</p>' : '');
+  function sigBlock(name, img, at, cap){
+    return '<div class="sig"><div class="sig-img">' + (safeImg(img) ? '<img src="' + safeImg(img) + '" alt="Signature">' : '') + '</div><div class="sig-line"></div>' +
+      '<div class="sig-name">' + name + '</div><div class="sig-cap">' + cap + (at ? ' · ' + esc(fmtDT(at)) : '') + '</div></div>';
+  }
+  var sig = p.signature || {};
+  var w = p.witness || {};
+  var sigs = '<div class="sigs">' + sigBlock(party, sig.img, sig.at, 'The Undersigned') +
+    ((w.name || '').trim() ? sigBlock(esc(w.name.trim()), w.sig, w.sig ? w.at : null, w.sig ? 'Witness' : 'Witness (named, unsigned)') : '') + '</div>';
+  var seal = '<div class="seal-row">' + sealSVG(p.seal, initials(p.party)) + '<div class="hash">' +
+    (p.seal ? 'Seal · ' + esc(p.sealAlgo || 'SHA-256') + '<br>' + p.seal.match(/.{1,16}/g).join(' ') : 'Unsealed draft — terms may change.') + '</div></div>';
+  return '<article class="doc">' +
+    '<div class="doc-kicker">A Personal Pact · Version ' + roman(p.version || 1) + '</div>' +
+    '<h1>' + title + '</h1><div class="doc-rule"></div>' +
+    '<p>This pact is made' + (signedOn ? ' on <b>' + signedOn + '</b>' : '') + ' by <b>' + party + '</b> (“the Undersigned”), who is both party and counterparty. It binds by honor alone: no court will enforce it, and none is needed.</p>' +
+    '<h2>Articles</h2><ol class="articles">' + arts + '</ol>' + stakes + terms + sigs + seal +
+    '<div class="doc-foot">gorgon.live/pact' + (o.print ? ' · printed ' + fmtShort(todayISO()) : '') + '</div></article>';
+}
+
+/* ───────── counsel (linter) ───────── */
+var MED = /\b(alcohol|drink|drinking|booze|beer|wine|liquor|benzo|benzos|xanax|valium|klonopin|ativan|opioid|opioids|opiate|oxy|painkiller|painkillers|gabapentin|antidepressant|ssri|medication|meds)\b/i;
+function lint(p){
+  var out = [];
+  if (!(p.party || '').trim()) out.push(['err', 'Name the Undersigned (your full name).']);
+  if (!p.clauses.length) out.push(['err', 'A pact needs at least one article.']);
+  p.clauses.forEach(function(c, i){
+    var A = 'Article ' + roman(i + 1);
+    if (!clauseComplete(c)) {
+      var why = c.type === 'quit' || c.type === 'limit' ? (c.untilMode === 'date' && c.until && c.until <= c.from ? ' — end date must be after the start' : '') : '';
+      out.push(['err', A + ' is incomplete' + why + '.']);
+      return;
+    }
+    if ((c.subject || '').trim().length && (c.subject || '').trim().length < 4) out.push(['warn', A + ': “' + c.subject.trim() + '” is vague. Specific terms are keepable terms.']);
+    if ((c.untilMode === 'forever') && !(c.slip || '').trim()) out.push(['warn', A + ' runs in perpetuity with no lapse protocol. Forever-terms tend to collapse after a single slip; decide now what a slip means.']);
+    if (c.type === 'habit' && !(c.slip || '').trim()) out.push(['note', A + ': consider a lapse protocol for missed weeks (e.g. “never miss twice”).']);
+    if (c.type === 'habit' && c.per === 'day' && Number(c.count) > 3) out.push(['warn', A + ': more than three times a day is an aggressive floor.']);
+    if (c.type === 'habit' && c.per === 'week' && Number(c.count) > 6) out.push(['warn', A + ': ' + c.count + '× a week leaves no slack for a bad week.']);
+    var startD = c.type === 'start' ? c.on : c.from;
+    if (startD && startD < todayISO()) out.push(['note', A + ' starts in the past (' + fmtShort(startD) + '). Backdating is allowed, but the ledger will count from then.']);
+    if ((c.type === 'quit' || c.type === 'limit') && MED.test(c.subject || '')) out.push(['warn', A + ': stopping alcohol or certain medications abruptly can cause dangerous withdrawal. Ask a doctor about tapering before this takes effect.']);
+    if (c.type === 'deadline' && c.by && c.by < todayISO()) out.push(['err', A + ': deadline is already past.']);
+  });
+  if (p.clauses.length >= 5) out.push(['warn', p.clauses.length + ' articles. Commitments compete for the same willpower; fewer kept terms beat many broken ones.']);
+  if (!p.reviewDate) out.push(['warn', 'No review date. Pacts without a checkpoint drift.']);
+  else if (p.reviewDate <= todayISO()) out.push(['err', 'Review date must be in the future.']);
+  if ((p.letter || '').trim() && !p.reviewDate) out.push(['err', 'A sealed letter needs a review date to open on.']);
+  if (p.coolingOff === 0) out.push(['note', 'No cooling-off period — you can amend on impulse.']);
+  if (!(p.stakes.reward || '').trim() && !(p.stakes.forfeit || '').trim()) out.push(['note', 'No stakes. Optional, but a concrete consequence adds weight.']);
+  if (!out.filter(function(x){ return x[0] === 'err'; }).length) out.unshift(['ok', 'Ready to sign.']);
+  return out;
+}
+function lintHTML(p){
+  return '<div class="lbl">Counsel’s notes</div><ul>' + lint(p).map(function(x){ return '<li class="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') + '</ul>';
+}
+function canSign(p){ return !lint(p).some(function(x){ return x[0] === 'err'; }); }
+
+/* ───────── ledger math ───────── */
+function periodStart(iso, per){
+  var d = parseD(iso);
+  if (per === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  else if (per === 'month') d.setDate(1);
+  return isoOf(d);
+}
+function nextPeriod(iso, per){ return per === 'day' ? addDays(iso, 1) : per === 'week' ? addDays(iso, 7) : addMonths(iso, 1); }
+function perLabel(per){ return per === 'day' ? 'today' : per === 'week' ? 'this week' : 'this month'; }
+function logsFor(p, c, kind){ return p.log.filter(function(l){ return l.cid === c.id && (!kind || l.kind === kind); }); }
+function countIn(logs, a, b){ return logs.filter(function(l){ return l.day >= a && l.day < b; }).length; }
+
+function clauseStatus(p, c){
+  var t = todayISO(), live = p.status === 'signed';
+  var R = { cls: '', big: '', unit: '', sub: '', pct: null, acts: [] };
+  var dn = logsFor(p, c, 'done');
+  function pending(start){ R.cls = 'pend'; R.big = diffDays(t, start); R.unit = (R.big === 1 ? 'day' : 'days') + ' until in force'; R.sub = 'Takes effect ' + fmtShort(start); return R; }
+  switch (c.type) {
+    case 'quit': {
+      if (c.from > t) return pending(c.from);
+      var slips = logsFor(p, c, 'slip').map(function(l){ return l.day; }).sort();
+      var ended = c.untilMode === 'date' && c.until && t >= c.until;
+      var endDay = ended ? c.until : t;
+      var s = c.from, best = 0;
+      slips.forEach(function(d){ if (d >= s && d <= endDay) { best = Math.max(best, diffDays(s, d)); s = d; } });
+      var cur = Math.max(0, diffDays(s, endDay)); best = Math.max(best, cur);
+      R.big = cur; R.unit = (cur === 1 ? 'day' : 'days') + (ended ? ' at term end' : ' clean');
+      R.sub = 'Best ' + plural(best, 'day') + ' · ' + plural(slips.length, 'lapse') + (c.untilMode === 'date' ? ' · ends ' + fmtShort(c.until) : ' · in perpetuity');
+      if (c.untilMode === 'date') R.pct = Math.min(100, Math.round(diffDays(c.from, endDay) / Math.max(1, diffDays(c.from, c.until)) * 100));
+      R.cls = ended ? 'ok' : '';
+      if (live && !ended) R.acts.push(['log', 'slip', 'Log lapse', 'danger']);
+      return R;
+    }
+    case 'habit': case 'limit': {
+      if (c.from > t) return pending(c.from);
+      var end = c.type === 'habit' ? habitEnd(c) : (c.untilMode === 'date' ? c.until : '');
+      var ended2 = end && t >= end;
+      var curS = periodStart(t, c.per), curE = nextPeriod(curS, c.per);
+      var inCur = ended2 ? 0 : countIn(dn, curS, curE);
+      var stop = ended2 ? end : curS;
+      var ps = periodStart(c.from, c.per), met = 0, total = 0, over = 0, n = Number(c.count);
+      var guard = 0;
+      while (ps < stop && guard++ < 5000) {
+        var nx = nextPeriod(ps, c.per), k = countIn(dn, ps, nx);
+        total++; if (c.type === 'habit' ? k >= n : k <= n) met++; else over++;
+        ps = nx;
+      }
+      if (ended2) {
+        R.cls = 'ok'; R.big = met + '/' + total; R.unit = c.type === 'habit' ? 'periods met · term complete' : 'periods within limit · term complete';
+      } else {
+        R.big = inCur + '/' + n; R.unit = perLabel(c.per);
+        if (c.type === 'habit') { R.pct = n ? Math.min(100, Math.round(inCur / n * 100)) : 0; R.cls = inCur >= n ? 'ok' : ''; }
+        else { R.pct = n ? Math.min(100, Math.round(inCur / n * 100)) : (inCur ? 100 : 0); R.cls = inCur > n ? 'over' : ''; }
+      }
+      R.sub = (total ? (c.type === 'habit' ? 'Periods met ' : 'Within limit ') + met + ' of ' + total + ' closed · ' : 'First ' + c.per + ' in progress · ') + (end ? 'ends ' + fmtShort(end) : 'in perpetuity');
+      if (live && !ended2) {
+        R.acts.push(['log', 'done', c.type === 'habit' ? '+ Log session' : '+ Log one', c.type === 'habit' ? 'gold' : '']);
+        if (countIn(dn, curS, curE)) R.acts.push(['undo', '', 'Undo', 'ghost']);
+      }
+      return R;
+    }
+    case 'start': {
+      if (dn.length) { R.cls = 'ok'; R.big = '✓'; R.unit = 'begun ' + fmtShort(dn[0].day); R.sub = diffDays(c.on, dn[0].day) > 0 ? plural(diffDays(c.on, dn[0].day), 'day') + ' after the due date' : 'On time'; if (live) R.acts.push(['undo', '', 'Undo', 'ghost']); return R; }
+      if (c.on > t) { pending(c.on); R.unit = (R.big === 1 ? 'day' : 'days') + ' until start'; if (live) R.acts.push(['log', 'done', 'Mark begun early', '']); return R; }
+      var late = diffDays(c.on, t); R.cls = late > 0 ? 'over' : ''; R.big = late > 0 ? late : 'Today'; R.unit = late > 0 ? (late === 1 ? 'day' : 'days') + ' past due' : 'start is due';
+      R.sub = 'Due ' + fmtShort(c.on);
+      if (live) R.acts.push(['log', 'done', 'Mark begun', 'gold']);
+      return R;
+    }
+    case 'deadline': {
+      if (dn.length) { R.cls = 'ok'; R.big = '✓'; R.unit = 'achieved ' + fmtShort(dn[0].day); R.sub = dn[0].day <= c.by ? 'Before the deadline' : plural(diffDays(c.by, dn[0].day), 'day') + ' late'; if (live) R.acts.push(['undo', '', 'Undo', 'ghost']); return R; }
+      var left = diffDays(t, c.by);
+      R.cls = left < 0 ? 'over' : ''; R.big = Math.abs(left); R.unit = left < 0 ? (left === -1 ? 'day' : 'days') + ' overdue' : (left === 1 ? 'day' : 'days') + ' remaining';
+      R.sub = 'Due ' + fmtShort(c.by);
+      if (live) R.acts.push(['log', 'done', 'Mark achieved', 'gold']);
+      return R;
+    }
+    default: {
+      R.big = dn.length; R.unit = dn.length === 1 ? 'check-in' : 'check-ins';
+      R.sub = dn.length ? 'Last ' + fmtShort(dn[dn.length - 1].day) : 'None yet';
+      if (live) { R.acts.push(['log', 'done', '+ Check in', '']); if (dn.length) R.acts.push(['undo', '', 'Undo', 'ghost']); }
+      return R;
+    }
+  }
+}
+
+/* ───────── views ───────── */
+var view = { name: 'home', id: null };
+var letterOpen = {};
+var pads = {};
+function cur(){ var id = view.id; return store.pacts.filter(function(p){ return p.id === id; })[0] || null; }
+function go(name, id){ view = { name: name, id: id || null }; render(); window.scrollTo(0, 0); }
+
+function topbar(){
+  var right = '';
+  if (view.name === 'home') right = '<button class="btn ghost" data-act="import">Import</button><button class="btn ghost" data-act="export">Export backup</button><button class="btn gold" data-act="new">+ New pact</button>';
+  else right = '<button class="btn ghost" data-act="home">← All pacts</button>';
+  return '<div class="top"><div class="brand" data-act="home"><h1>Pact</h1><span class="sub">Terms with yourself</span></div><div class="row">' + right + '</div></div>';
+}
+function backupBanner(){
+  var anySigned = store.pacts.some(function(p){ return p.status === 'signed'; });
+  if (!anySigned) return '';
+  var last = store.meta.lastExport;
+  var stale = !last || (Date.now() - Date.parse(last)) > 14 * 864e5;
+  if (!stale) return '';
+  return '<div class="banner warn"><span class="mono">Backup</span><span>' + (last ? 'Last backup ' + fmtShort(isoOf(new Date(last))) + '.' : 'No backup yet.') + ' Pacts live only in this browser, and browsers can clear storage.</span><span class="sp"></span><button class="btn sm" data-act="export">Export now</button></div>';
+}
+
+function viewHome(){
+  var ps = store.pacts.slice().sort(function(a, b){ return (b.updatedAt || '').localeCompare(a.updatedAt || ''); });
+  if (!ps.length) {
+    return '<div class="hero"><h2>A contract with no counterparty but you.</h2>' +
+      '<p>Write the terms. Sign them. Keep them — or don’t, and know exactly when you stopped.</p>' +
+      '<button class="btn gold" data-act="new">Draft your first pact</button></div>' +
+      '<div class="steps">' +
+      '<div class="step"><div class="mono">I · DRAFT</div><p>Quit, start, habit, limit, deadline, or free-form articles. Counsel flags vague or brittle terms.</p></div>' +
+      '<div class="step"><div class="mono">II · SIGN &amp; SEAL</div><p>Hand-drawn signature, optional witness. A cryptographic seal makes later edits detectable.</p></div>' +
+      '<div class="step"><div class="mono">III · KEEP</div><p>Ledger tracks streaks and quotas. Amendments wait out a cooling-off period. Print to PDF anytime.</p></div>' +
+      '</div>';
+  }
+  function grp(label, list){
+    if (!list.length) return '';
+    return '<div class="grp"><div class="grp-h">' + label + '</div><div class="cards">' + list.map(function(p){
+      var meta = p.status === 'signed' ? 'Sealed ' + fmtShort(isoOf(new Date(p.signedAt))) + ' · v' + p.version
+        : p.status === 'draft' ? (p.version > 1 ? 'Amending v' + (p.version - 1) + ' → v' + p.version : 'Draft · edited ' + fmtShort(isoOf(new Date(p.updatedAt))))
+        : (p.status === 'fulfilled' ? 'Fulfilled ' : 'Released ') + fmtShort(isoOf(new Date(p.closedAt)));
+      return '<button class="pcard" data-act="open" data-id="' + p.id + '">' + sealSVG(p.seal, initials(p.party), 62) +
+        '<div><span class="chip ' + p.status + '">' + p.status + '</span><h3>' + esc((p.title || '').trim() || 'Untitled pact') + '</h3>' +
+        '<div class="meta">' + plural(p.clauses.length, 'article') + ' · ' + meta + '</div></div></button>';
+    }).join('') + '</div></div>';
+  }
+  return backupBanner() +
+    grp('In force', ps.filter(function(p){ return p.status === 'signed'; })) +
+    grp('Drafts', ps.filter(function(p){ return p.status === 'draft'; })) +
+    grp('Closed', ps.filter(function(p){ return p.status === 'fulfilled' || p.status === 'released'; }));
+}
+
+function fI(k, label, val, type, ph, attr){
+  return '<label class="fld"><span class="lbl">' + label + '</span><input type="' + (type || 'text') + '" data-f="' + k + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '" ' + (attr || '') + '></label>';
+}
+function fT(k, label, val, ph){
+  return '<label class="fld"><span class="lbl">' + label + '</span><textarea data-f="' + k + '" placeholder="' + esc(ph || '') + '">' + esc(val || '') + '</textarea></label>';
+}
+function clauseForm(c, i, n){
+  function f(k, label, type, ph, attr){
+    return '<label class="fld"><span class="lbl">' + label + '</span><input type="' + (type || 'text') + '" data-cf="' + k + '" data-cid="' + c.id + '" value="' + esc(c[k] == null ? '' : c[k]) + '" placeholder="' + esc(ph || '') + '" ' + (attr || '') + '></label>';
+  }
+  function sel(k, label, opts, rr){
+    return '<label class="fld"><span class="lbl">' + label + '</span><select data-cf="' + k + '" data-cid="' + c.id + '"' + (rr ? ' data-rr="1"' : '') + '>' +
+      opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(c[k]) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  }
+  function ta(k, label, ph){
+    return '<label class="fld"><span class="lbl">' + label + '</span><textarea data-cf="' + k + '" data-cid="' + c.id + '" placeholder="' + esc(ph) + '">' + esc(c[k] || '') + '</textarea></label>';
+  }
+  var num = 'inputmode="numeric" min="0" max="999" step="1"';
+  var b = '';
+  switch (c.type) {
+    case 'quit':
+      b = f('subject', 'I shall abstain from', 'text', 'smoking · energy drinks · gambling apps') +
+        '<div class="g2">' + f('from', 'Beginning', 'date') + sel('untilMode', 'Term', [['forever', 'Forever'], ['date', 'Until a date']], true) + '</div>' +
+        (c.untilMode === 'date' ? f('until', 'Until', 'date') : '');
+      break;
+    case 'start':
+      b = f('subject', 'I shall begin', 'text', 'running · Spanish lessons · a savings plan') + f('on', 'On', 'date');
+      break;
+    case 'habit':
+      b = f('subject', 'I shall (verb phrase)', 'text', 'lift weights · read for 30 minutes · call my parents') +
+        '<div class="g3">' + f('count', 'Times', 'number', '', num + ' min="1"') + sel('per', 'Per', PER) + f('from', 'Starting', 'date') + '</div>' +
+        '<div class="g2">' + f('dur', 'For', 'number', '', num + ' min="1"') + sel('durUnit', 'Unit', [['weeks', 'Weeks'], ['months', 'Months']]) + '</div>' +
+        '<p class="hint">Ends ' + (habitEnd(c) ? fmtD(habitEnd(c)) : '—') + '.</p>';
+      break;
+    case 'limit':
+      b = f('subject', 'No more than N of (plural noun)', 'text', 'drinks · takeout meals · hours of gaming') +
+        '<div class="g3">' + f('count', 'Max', 'number', '', num) + sel('per', 'Per', PER) + f('from', 'Beginning', 'date') + '</div>' +
+        sel('untilMode', 'Term', [['forever', 'Forever'], ['date', 'Until a date']], true) +
+        (c.untilMode === 'date' ? f('until', 'Until', 'date') : '');
+      break;
+    case 'deadline':
+      b = f('subject', 'I shall (verb phrase)', 'text', 'finish the first draft · run a 10K · clear the credit card') + f('by', 'On or before', 'date');
+      break;
+    default:
+      b = ta('text', 'Article text', 'Write it as you want it read.');
+  }
+  var typeSel = '<select data-cf="type" data-cid="' + c.id + '" data-rr="1" aria-label="Article type">' +
+    Object.keys(TYPES).map(function(k){ return '<option value="' + k + '"' + (c.type === k ? ' selected' : '') + '>' + TYPES[k].label + '</option>'; }).join('') + '</select>';
+  return '<div class="clause"><div class="cl-h"><span class="art">Article ' + roman(i + 1) + '</span>' + typeSel + '<span class="sp"></span>' +
+    '<button class="icon" data-act="mv" data-cid="' + c.id + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up">↑</button>' +
+    '<button class="icon" data-act="mv" data-cid="' + c.id + '" data-d="1" ' + (i === n - 1 ? 'disabled' : '') + ' aria-label="Move down">↓</button>' +
+    '<button class="icon x" data-act="rmc" data-cid="' + c.id + '" aria-label="Remove">✕</button></div>' +
+    '<p class="hint">' + TYPES[c.type].hint + '</p>' + b +
+    '<div class="extra">' + ta('why', 'Whereas (why this matters — optional)', 'my resting heart rate is embarrassing') +
+    ta('slip', 'Lapse protocol (optional)', 'One slip is not a breach. Log it, tell someone, resume the next day.') + '</div></div>';
+}
+
+function viewEdit(p){
+  var amend = p.version > 1 ? '<div class="banner gold"><span class="mono">Amendment</span><span>Drafting version ' + roman(p.version) + '. Version ' + roman(p.version - 1) + ' is archived and its ledger carries forward.</span><span class="sp"></span><button class="btn sm" data-act="discard-amend">Discard amendment</button></div>' : '';
+  return amend + '<div class="split"><section>' +
+    '<div class="sec"><div class="sec-h">I · The Parties</div>' +
+      fI('title', 'Title of the pact', p.title, 'text', 'The Winter Accord') +
+      fI('party', 'The Undersigned — your full name', p.party, 'text', 'Full legal-ish name', 'autocomplete="name"') + '</div>' +
+    '<div class="sec"><div class="sec-h">II · Articles <small>one or many</small></div>' +
+      p.clauses.map(function(c, i){ return clauseForm(c, i, p.clauses.length); }).join('') +
+      '<div class="add">' + Object.keys(TYPES).map(function(k){ return '<button class="btn sm" data-act="addc" data-t="' + k + '">+ ' + TYPES[k].label + '</button>'; }).join('') + '</div></div>' +
+    '<div class="sec"><div class="sec-h">III · Stakes <small>optional</small></div>' +
+      fT('stakes.reward', 'If honored, I will…', p.stakes.reward, 'buy the good bike') +
+      fT('stakes.forfeit', 'If broken, I will…', p.stakes.forfeit, 'donate $100 to a cause I can’t stand') + '</div>' +
+    '<div class="sec"><div class="sec-h">IV · Safeguards</div>' +
+      '<div class="g2">' + fI('reviewDate', 'Review date', p.reviewDate, 'date') +
+      '<label class="fld"><span class="lbl">Cooling-off for changes</span><select data-f="coolingOff">' + COOL.map(function(c){ return '<option value="' + c[0] + '"' + (p.coolingOff === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>' +
+      '<p class="hint">Amending or releasing a signed pact requires a request, then this waiting period. Friction against 11 pm decisions.</p>' +
+      fI('witness.name', 'Witness (optional)', p.witness.name, 'text', 'Someone who knows about this') +
+      '<p class="hint">A named witness can co-sign on this device. Telling one real person is the strongest stake there is.</p></div>' +
+    '<div class="sec"><div class="sec-h">V · Sealed Letter <small>optional</small></div>' +
+      fT('letter', 'To yourself, opened on the review date', p.letter, 'Here’s what you were afraid of when you wrote this…') + '</div>' +
+    '<div class="counsel" id="counsel">' + lintHTML(p) + '</div>' +
+    '<div class="row end"><button class="btn ghost danger" data-act="del">Delete draft</button><button class="btn gold" data-act="tosign">Proceed to signing →</button></div>' +
+    '</section><section><div class="sticky"><span class="lbl">Live document</span><div id="docprev">' + docHTML(p) + '</div></div></section></div>';
+}
+
+function viewSign(p){
+  var w = (p.witness.name || '').trim();
+  return viewEdit(p) + '<div class="ov" id="ov"><div class="ov-card"><div class="ov-h">Execution<span class="sp"></span><button class="btn ghost sm" data-act="cancelsign">Back to draft</button></div>' +
+    '<div class="sign-grid"><div>' + docHTML(p) + '</div><div>' +
+    '<p class="mute" style="margin-bottom:14px">Read it once more. Once sealed, the terms change only by formal amendment' + (p.coolingOff ? ', after a ' + coolLabel(p.coolingOff) + ' cooling-off period' : '') + '. The seal is a fingerprint of the exact text — any later edit will show.</p>' +
+    '<label class="fld"><span class="lbl">Type your full name — must match “' + esc(p.party.trim()) + '”</span><input type="text" id="sgName" autocomplete="off" autocapitalize="words"></label>' +
+    '<span class="lbl">Signature — draw with finger, pen, or mouse</span><div class="padwrap"><canvas id="padMe"></canvas><span class="padx">✕</span><div class="padline"></div><button class="btn sm" data-act="padclear" data-pad="me">Clear</button></div>' +
+    (w ? '<span class="lbl">Witness — ' + esc(w) + ' (optional; leave blank to name only)</span><div class="padwrap sm"><canvas id="padWit"></canvas><span class="padx">✕</span><div class="padline"></div><button class="btn sm" data-act="padclear" data-pad="wit">Clear</button></div>' : '') +
+    '<label class="chk"><input type="checkbox" id="sgOath"><span>I enter this pact freely, knowing it binds by honor alone.</span></label>' +
+    '<div class="row end"><button class="btn wax" data-act="sign">Sign &amp; seal</button></div>' +
+    '</div></div></div></div>';
+}
+
+function pendingInfo(p){
+  if (!p.pending) return null;
+  var ms = p.coolingOff * 3600e3 - (Date.now() - Date.parse(p.pending.at));
+  return { ready: ms <= 0, left: ms };
+}
+function fmtLeft(ms){
+  var m = Math.ceil(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + mm + 'm';
+}
+
+function viewLedger(p){
+  var t = todayISO(), live = p.status === 'signed';
+  var head = '';
+  if (live) head = '<div class="banner gold"><span class="mono">In force</span><span>Sealed ' + esc(fmtDT(p.signedAt)) + ' · Version ' + roman(p.version) + (p.reviewDate ? ' · Review ' + fmtShort(p.reviewDate) + (p.reviewDate <= t ? ' — <b>due</b>' : ' (' + plural(diffDays(t, p.reviewDate), 'day') + ')') : '') + '</span></div>';
+  else head = '<div class="banner ' + (p.status === 'fulfilled' ? 'gold' : 'wax') + '"><span class="mono">' + p.status + '</span><span>' + (p.status === 'fulfilled' ? 'Declared fulfilled' : 'Released') + ' ' + esc(fmtDT(p.closedAt)) + '. The record stands as written.</span></div>';
+  var pi = pendingInfo(p);
+  if (pi) {
+    var what = p.pending.action === 'amend' ? 'Amendment' : 'Release';
+    head += '<div class="banner wax"><span class="mono">' + what + ' requested</span><span>' + (pi.ready ? 'Cooling-off complete. You may proceed — or think better of it.' : 'Requested ' + esc(fmtDT(p.pending.at)) + '. Available in <b>' + fmtLeft(pi.left) + '</b>.') + '</span><span class="sp"></span>' +
+      (pi.ready ? '<button class="btn sm wax" data-act="exec-pending">' + (p.pending.action === 'amend' ? 'Open for amendment' : 'Release pact') + '</button>' : '') +
+      '<button class="btn sm" data-act="cancel-pending">Withdraw request</button></div>';
+  }
+  var cards = p.clauses.map(function(c, i){
+    var s = clauseStatus(p, c);
+    return '<div class="lc ' + s.cls + '"><div class="lc-h"><span class="art">Art. ' + roman(i + 1) + '</span><span class="lc-t">' + TYPES[c.type].label + '</span></div>' +
+      '<div class="lc-s">' + esc(clauseShort(c)) + '</div>' +
+      '<div class="lc-big"><span class="n">' + s.big + '</span><span class="u">' + esc(s.unit) + '</span></div>' +
+      (s.pct != null ? '<div class="bar"><i style="width:' + s.pct + '%"></i></div>' : '') +
+      '<div class="lc-sub">' + esc(s.sub) + '</div>' +
+      (s.acts.length ? '<div class="row">' + s.acts.map(function(a){ return '<button class="btn sm ' + a[3] + '" data-act="' + a[0] + '" data-kind="' + a[1] + '" data-cid="' + c.id + '">' + a[2] + '</button>'; }).join('') + '</div>' : '') +
+      '</div>';
+  }).join('');
+  var letter = '';
+  if ((p.letter || '').trim()) {
+    var openable = p.reviewDate && p.reviewDate <= t;
+    letter = '<div class="lc"><div class="lc-h"><span class="art">Sealed letter</span></div>' +
+      (letterOpen[p.id] ? '<div class="letter">' + esc(p.letter.trim()) + '</div>' :
+        openable ? '<p class="mute" style="margin-bottom:10px">The review date has arrived.</p><button class="btn sm wax" data-act="openletter">Break the seal</button>' :
+        '<p class="mute">Sealed until ' + fmtD(p.reviewDate) + '.</p>') + '</div>';
+  }
+  var cmap = {}; p.clauses.forEach(function(c, i){ cmap[c.id] = 'Art. ' + roman(i + 1); });
+  var recent = p.log.slice().sort(function(a, b){ return b.at.localeCompare(a.at); }).slice(0, 40);
+  var logs = recent.length ? '<details class="lc"><summary>Record · ' + plural(p.log.length, 'entry') .replace('entrys', 'entries') + '</summary><ul class="logs">' + recent.map(function(l){
+    return '<li><span class="k ' + l.kind + '">' + (l.kind === 'slip' ? 'Lapse' : 'Logged') + '</span><span>' + esc(cmap[l.cid] || 'Former article') + '</span><span class="mute mono" style="font-size:10.5px">' + esc(fmtDT(l.at)) + '</span><span class="sp"></span>' +
+      (live ? '<button class="icon x" data-act="rmlog" data-lid="' + l.id + '" aria-label="Delete entry">✕</button>' : '') + '</li>';
+  }).join('') + '</ul></details>' : '';
+  var hist = p.history.length ? '<details class="lc"><summary>Prior versions · ' + p.history.length + '</summary><div class="row">' + p.history.map(function(h, i){
+    return '<button class="btn sm" data-act="viewver" data-i="' + i + '">Version ' + roman(h.version) + ' · ' + fmtShort(isoOf(new Date(h.signedAt))) + '</button>';
+  }).join('') + '</div></details>' : '';
+  var acts = live
+    ? '<div class="row" style="margin-top:6px">' + (p.pending ? '' : '<button class="btn" data-act="req" data-what="amend">Request amendment</button><button class="btn danger" data-act="req" data-what="release">Request release</button>') + '<button class="btn" data-act="fulfil">Declare fulfilled</button></div>'
+    : '<div class="row" style="margin-top:6px"><button class="btn danger" data-act="del">Delete record</button></div>';
+  var ov = '';
+  if (view.ver != null && p.history[view.ver]) {
+    var h = p.history[view.ver];
+    ov = '<div class="ov"><div class="ov-card" style="max-width:820px"><div class="ov-h">Version ' + roman(h.version) + '<span class="sp"></span><button class="btn sm" data-act="closever">Close</button></div>' + docHTML(h.terms) + '</div></div>';
+  }
+  return backupBanner() + head + '<div class="split"><section>' + cards + letter + logs + hist + acts + '</section>' +
+    '<section><div class="sticky"><div class="row" style="margin-bottom:12px"><button class="btn gold" data-act="print">Print / PDF</button><button class="btn" data-act="ics">Calendar (.ics)</button><button class="btn" data-act="verify">Verify seal</button></div>' +
+    docHTML(p) + '</div></section></div>' + ov;
+}
+
+function render(){
+  var p = cur();
+  if ((view.name !== 'home') && !p) view = { name: 'home', id: null };
+  var body = '';
+  if (view.name === 'home') body = viewHome();
+  else if (view.name === 'edit') body = viewEdit(p);
+  else if (view.name === 'sign') body = viewSign(p);
+  else if (view.name === 'ledger') body = viewLedger(p);
+  app.innerHTML = topbar() + body;
+  document.body.style.overflow = (view.name === 'sign' || view.ver != null) ? 'hidden' : '';
+  pads = {};
+  if (view.name === 'sign') {
+    pads.me = makePad($('#padMe'));
+    if ($('#padWit')) pads.wit = makePad($('#padWit'));
+  }
+}
+function refreshLive(p){
+  var d = $('#docprev'); if (d) d.innerHTML = docHTML(p);
+  var c = $('#counsel'); if (c) c.innerHTML = lintHTML(p);
+}
+
+/* ───────── signature pad ───────── */
+function makePad(cv){
+  if (!cv) return null;
+  var ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  var r0 = cv.getBoundingClientRect(), W = r0.width, H = r0.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1d1813'; ctx.fillStyle = '#1d1813';
+  var down = false, last = null, lastT = 0, width = 2.4, dirty = false;
+  function pt(e){ var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) }; }
+  cv.addEventListener('pointerdown', function(e){
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    down = true; last = pt(e); lastT = e.timeStamp; dirty = true;
+    ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fill();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!down) return; e.preventDefault();
+    var p = pt(e), dist = Math.hypot(p.x - last.x, p.y - last.y), dt = Math.max(1, e.timeStamp - lastT);
+    var target = Math.max(1.1, Math.min(3.4, 3.6 - (dist / dt) * 1.4));
+    if (e.pressure && e.pointerType === 'pen') target = 1 + e.pressure * 3;
+    width = width * .65 + target * .35;
+    ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(last.x, last.y);
+    var mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2;
+    ctx.quadraticCurveTo(last.x, last.y, mx, my); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p; lastT = e.timeStamp;
+  });
+  function up(){ down = false; }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+  return {
+    clear: function(){ ctx.clearRect(0, 0, W, H); dirty = false; },
+    empty: function(){ return !dirty; },
+    data: function(){ return cv.toDataURL('image/png'); }
+  };
+}
+
+/* ───────── actions ───────── */
+function setPath(o, path, v){ var k = path.split('.'); var t = o; for (var i = 0; i < k.length - 1; i++) t = t[k[i]]; t[k[k.length - 1]] = v; }
+
+function onField(e){
+  var t = e.target, p = cur();
+  if (!p || p.status !== 'draft' || (view.name !== 'edit')) return;
+  if (t.dataset.f) {
+    setPath(p, t.dataset.f, t.dataset.f === 'coolingOff' ? Number(t.value) : t.value);
+  } else if (t.dataset.cf) {
+    var idx = -1; p.clauses.forEach(function(c, i){ if (c.id === t.dataset.cid) idx = i; });
+    if (idx < 0) return;
+    var c = p.clauses[idx], k = t.dataset.cf, v = t.value;
+    if (t.type === 'number') v = v === '' ? '' : Math.max(0, parseInt(v, 10) || 0);
+    if (k === 'type') {
+      var nc = newClause(v); nc.id = c.id; nc.why = c.why; nc.slip = c.slip;
+      if (v === 'custom') nc.text = c.text || (c.subject ? clauseShort(c) : '');
+      else nc.subject = c.subject || '';
+      p.clauses[idx] = nc;
+    } else c[k] = v;
+    if (t.dataset.rr || (c.type === 'habit' && (k === 'dur' || k === 'durUnit' || k === 'from'))) {
+      touch(p); save();
+      if (t.dataset.rr) { var y = window.scrollY; render(); window.scrollTo(0, y); return; }
+      var hint = t.closest('.clause').querySelector('.g2 + .hint'); if (hint) hint.textContent = 'Ends ' + (habitEnd(c) ? fmtD(habitEnd(c)) : '—') + '.';
+    }
+  } else return;
+  touch(p); save(); refreshLive(p);
+}
+app.addEventListener('input', function(e){ if (e.target.tagName !== 'SELECT') onField(e); });
+app.addEventListener('change', function(e){ if (e.target.tagName === 'SELECT' || e.target.type === 'date') onField(e); });
+
+app.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  var a = el.dataset.act, p = cur();
+  switch (a) {
+    case 'home': view.ver = null; go('home'); break;
+    case 'new': { var np = newPact(); store.pacts.push(np); save(); go('edit', np.id); break; }
+    case 'open': { var q = store.pacts.filter(function(x){ return x.id === el.dataset.id; })[0]; if (q) go(q.status === 'draft' ? 'edit' : 'ledger', q.id); break; }
+    case 'addc': p.clauses.push(newClause(el.dataset.t)); touch(p); save(); render(); setTimeout(function(){ var cs = document.querySelectorAll('.clause'); var last = cs[cs.length - 1]; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); var inp = last.querySelector('input,textarea'); if (inp) inp.focus({ preventScroll: true }); } }, 30); break;
+    case 'rmc': {
+      var c0 = p.clauses.filter(function(c){ return c.id === el.dataset.cid; })[0];
+      var hasText = c0 && ((c0.subject || c0.text || c0.why || c0.slip || '').trim());
+      if (hasText && !confirm('Remove this article?')) return;
+      p.clauses = p.clauses.filter(function(c){ return c.id !== el.dataset.cid; }); touch(p); save(); keepScroll(render); break;
+    }
+    case 'mv': {
+      var i = p.clauses.findIndex(function(c){ return c.id === el.dataset.cid; }), j = i + Number(el.dataset.d);
+      if (i < 0 || j < 0 || j >= p.clauses.length) return;
+      var tmp = p.clauses[i]; p.clauses[i] = p.clauses[j]; p.clauses[j] = tmp; touch(p); save(); keepScroll(render); break;
+    }
+    case 'del':
+      if (!confirm(p.status === 'draft' ? 'Delete this draft permanently?' : 'Delete this closed pact and its full record? This cannot be undone.')) return;
+      store.pacts = store.pacts.filter(function(x){ return x.id !== p.id; }); save(); go('home'); break;
+    case 'discard-amend': {
+      if (!confirm('Discard this amendment and restore version ' + roman(p.version - 1) + ' as sealed?')) return;
+      var h = p.history.pop(); var keepLog = p.log, keepHist = p.history, keepId = p.id, created = p.createdAt;
+      Object.assign(p, clone(h.terms)); p.id = keepId; p.log = keepLog; p.history = keepHist; p.createdAt = created;
+      p.status = 'signed'; p.pending = null; touch(p); save(); go('ledger', p.id); toast('Amendment discarded. Version ' + roman(p.version) + ' restored.'); break;
+    }
+    case 'tosign':
+      if (!canSign(p)) { toast('Resolve the ✕ items in Counsel’s notes first.'); var cn = $('#counsel'); if (cn) cn.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      view.name = 'sign'; render(); break;
+    case 'cancelsign': view.name = 'edit'; render(); break;
+    case 'padclear': if (pads[el.dataset.pad]) pads[el.dataset.pad].clear(); break;
+    case 'sign': doSign(p); break;
+    case 'log': {
+      p.log.push({ id: uid(), cid: el.dataset.cid, kind: el.dataset.kind, at: new Date().toISOString(), day: todayISO() });
+      save(); keepScroll(render); toast(el.dataset.kind === 'slip' ? 'Lapse recorded. Streak restarts today.' : 'Logged.'); break;
+    }
+    case 'undo': {
+      var mine = p.log.filter(function(l){ return l.cid === el.dataset.cid && l.kind === 'done'; }).sort(function(x, y){ return x.at.localeCompare(y.at); });
+      var lastL = mine[mine.length - 1]; if (!lastL) return;
+      p.log = p.log.filter(function(l){ return l.id !== lastL.id; }); save(); keepScroll(render); toast('Last entry removed.'); break;
+    }
+    case 'rmlog': if (!confirm('Delete this record entry?')) return; p.log = p.log.filter(function(l){ return l.id !== el.dataset.lid; }); save(); keepScroll(render); break;
+    case 'req': {
+      var what = el.dataset.what;
+      if (p.coolingOff === 0) {
+        if (!confirm(what === 'amend' ? 'Open this pact for amendment now?' : 'Release yourself from this pact now? It will be closed as released.')) return;
+        p.pending = { action: what, at: new Date().toISOString() }; execPending(p); return;
+      }
+      if (!confirm('Request ' + (what === 'amend' ? 'an amendment' : 'release') + '? It becomes available after ' + coolLabel(p.coolingOff) + '. You can withdraw the request anytime.')) return;
+      p.pending = { action: what, at: new Date().toISOString() }; save(); render(); toast('Request filed. Cooling-off has begun.'); break;
+    }
+    case 'cancel-pending': p.pending = null; save(); render(); toast('Request withdrawn. Pact stands.'); break;
+    case 'exec-pending': {
+      var pi = pendingInfo(p); if (!pi || !pi.ready) return;
+      if (!confirm(p.pending.action === 'amend' ? 'Open for amendment? The current version will be archived.' : 'Release this pact? It will be closed and kept as a record.')) return;
+      execPending(p); break;
+    }
+    case 'fulfil':
+      if (!confirm('Declare this pact fulfilled? It closes and becomes read-only.')) return;
+      p.status = 'fulfilled'; p.closedAt = new Date().toISOString(); p.pending = null; save(); render(); toast('Fulfilled. Well kept.'); break;
+    case 'openletter': letterOpen[p.id] = true; render(); break;
+    case 'viewver': view.ver = Number(el.dataset.i); render(); break;
+    case 'closever': view.ver = null; render(); break;
+    case 'print': printPact(p); break;
+    case 'ics': exportICS(p); break;
+    case 'verify': verify(p); break;
+    case 'export': exportAll(); break;
+    case 'import': $('#importFile').click(); break;
+  }
+});
+function keepScroll(fn){ var y = window.scrollY; fn(); window.scrollTo(0, y); }
+
+function execPending(p){
+  var what = p.pending.action;
+  if (what === 'amend') {
+    p.history.push({ version: p.version, signedAt: p.signedAt, seal: p.seal, terms: clone({
+      title: p.title, party: p.party, clauses: p.clauses, stakes: p.stakes, witness: p.witness, coolingOff: p.coolingOff,
+      reviewDate: p.reviewDate, letter: p.letter, signature: p.signature, seal: p.seal, sealAlgo: p.sealAlgo, signedAt: p.signedAt, version: p.version }) });
+    p.version += 1; p.status = 'draft'; p.signature = null; p.seal = null; p.sealAlgo = null; p.signedAt = null;
+    p.witness.sig = null; p.witness.at = null; p.pending = null; touch(p); save(); go('edit', p.id);
+    toast('Version ' + roman(p.version - 1) + ' archived. Draft your amendment.');
+  } else {
+    p.status = 'released'; p.closedAt = new Date().toISOString(); p.pending = null; touch(p); save(); render(); toast('Released. The record remains.');
+  }
+}
+
+function doSign(p){
+  var nm = $('#sgName').value;
+  if (normName(nm) !== normName(p.party)) { toast('Typed name must match “' + p.party.trim() + '”.'); $('#sgName').focus(); return; }
+  if (!pads.me || pads.me.empty()) { toast('Draw your signature.'); return; }
+  if (!$('#sgOath').checked) { toast('Affirm the oath to proceed.'); return; }
+  var now = new Date().toISOString();
+  p.signature = { name: p.party.trim(), img: pads.me.data(), at: now };
+  if (pads.wit && !pads.wit.empty()) { p.witness.sig = pads.wit.data(); p.witness.at = now; }
+  else { p.witness.sig = null; p.witness.at = null; }
+  p.signedAt = now;
+  digest(canonical(p)).then(function(r){
+    p.seal = r.hex; p.sealAlgo = r.algo; p.status = 'signed'; touch(p); save();
+    go('ledger', p.id); toast('Signed and sealed.');
+  });
+}
+
+function verify(p){
+  if (!p.seal) { toast('Nothing sealed to verify.'); return; }
+  digest(canonical(p)).then(function(r){
+    if (r.algo !== (p.sealAlgo || 'SHA-256')) { toast('Cannot verify here: seal used ' + p.sealAlgo + ', this browser offers ' + r.algo + '.'); return; }
+    toast(r.hex === p.seal ? '✓ Seal intact — terms unchanged since signing.' : '✕ Seal broken — the stored terms differ from what was signed.');
+  });
+}
+
+function printPact(p){
+  $('#print').innerHTML = docHTML(p, { print: true });
+  var old = document.title;
+  document.title = ((p.title || 'Pact').trim() + ' — v' + p.version).replace(/[\\/:*?"<>|]/g, '');
+  var restore = function(){ document.title = old; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  setTimeout(function(){ window.print(); setTimeout(restore, 4000); }, 120);
+}
+
+function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function exportICS(p){
+  var ev = [], title = (p.title || 'Pact').trim();
+  function add(day, sum, desc){ if (parseD(day)) ev.push({ day: day, sum: sum, desc: desc || '' }); }
+  p.clauses.forEach(function(c, i){
+    var A = 'Art. ' + roman(i + 1), s = (c.subject || '').trim();
+    if (c.type === 'quit') { add(c.from, 'Pact in force: abstain from ' + s, A); if (c.untilMode === 'date') add(c.until, 'Pact term ends: ' + s, A); }
+    if (c.type === 'start') add(c.on, 'Pact: begin ' + s, A);
+    if (c.type === 'habit') { add(c.from, 'Pact begins: ' + s + ' ' + c.count + '×/' + c.per, A); add(habitEnd(c), 'Pact term ends: ' + s, A); }
+    if (c.type === 'limit') { add(c.from, 'Pact limit begins: ' + c.count + ' ' + s + '/' + c.per, A); if (c.untilMode === 'date') add(c.until, 'Pact limit ends: ' + s, A); }
+    if (c.type === 'deadline') { add(addDays(c.by, -7), 'Pact deadline in 7 days: ' + s, A); add(c.by, 'Pact deadline: ' + s, A); }
+  });
+  add(p.reviewDate, 'Pact review: ' + title + ((p.letter || '').trim() ? ' — open the sealed letter' : ''), 'gorgon.live/pact');
+  if (!ev.length) { toast('No dated terms to export.'); return; }
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//gorgon.live//Pact//EN', 'CALSCALE:GREGORIAN'];
+  ev.forEach(function(x, i){
+    L.push('BEGIN:VEVENT', 'UID:' + p.id + '-' + i + '@gorgon.live', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + x.day.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(x.day, 1).replace(/-/g, ''),
+      'SUMMARY:' + icsEsc(x.sum), 'DESCRIPTION:' + icsEsc(title + ' · ' + x.desc), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  download(title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.ics', L.join('\r\n') + '\r\n', 'text/calendar');
+  toast(plural(ev.length, 'date') + ' exported.');
+}
+
+function exportAll(){
+  store.meta.lastExport = new Date().toISOString(); save();
+  download('pact-backup-' + todayISO() + '.json', JSON.stringify(store, null, 2), 'application/json');
+  toast('Backup exported.'); render();
+}
+$('#importFile').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try {
+      var data = migrate(JSON.parse(rd.result));
+      if (!data.pacts.length) { toast('No pacts found in that file.'); return; }
+      var ids = {}; store.pacts.forEach(function(p){ ids[p.id] = true; });
+      var clash = data.pacts.filter(function(p){ return ids[p.id]; }).length;
+      if (!confirm('Import ' + plural(data.pacts.length, 'pact') + (clash ? ' (' + clash + ' will replace existing copies)' : '') + '?')) return;
+      data.pacts.forEach(function(p){
+        var i = store.pacts.findIndex(function(x){ return x.id === p.id; });
+        if (i >= 0) store.pacts[i] = p; else store.pacts.push(p);
+      });
+      save(); go('home'); toast('Imported.');
+    } catch (err) { toast('That file isn’t a readable Pact backup.'); }
+    e.target.value = '';
+  };
+  rd.readAsText(f);
+});
+
+setInterval(function(){ var p = cur(); if (view.name === 'ledger' && p && p.pending && view.ver == null) keepScroll(render); }, 30000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && view.name === 'ledger' && view.ver == null) keepScroll(render); });
+
+render();
+})();
+</script>
+</body>
+</html>

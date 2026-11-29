@@ -1,2 +1,18 @@
-# pact
-Personal contract builder — draft, sign, seal, track. gorgon.live/pact
+# Pact
+
+Draft, sign, and seal a personal contract with yourself. Track it after signing.
+
+**Live:** https://gorgon.live/pact/
+
+- **Articles:** Quit, Start, Habit (N× per period for a duration), Limit (≤ N per period), Deadline, Custom. Each takes an optional *Whereas* (reason) and *Lapse protocol*.
+- **Counsel's notes:** linter that blocks incomplete pacts and flags brittle terms (forever-terms with no lapse protocol, too many articles, no review date, abrupt-withdrawal substances).
+- **Signing:** typed name must match the party, plus a hand-drawn signature (pointer events, touch-friendly) and an optional witness co-signature.
+- **Seal:** SHA-256 of the canonical terms (WebCrypto; FNV-1a fallback, labelled). "Verify seal" detects any later edit.
+- **Ledger:** streaks for Quit, per-period quotas for Habit/Limit, due/achieved for Start/Deadline. Logging never touches the seal.
+- **Amend / release:** formal request, then a cooling-off period (0h / 24h / 72h / 7d / 30d). Prior versions are archived and viewable.
+- **Sealed letter:** hidden until the review date.
+- **Export:** Print / Save as PDF (print stylesheet), calendar `.ics` of key dates, JSON backup / import.
+
+## Storage
+
+`localStorage` key `pact.store`, schema-versioned (`schema: 1`), migration in `migrate()`. No backend. A backup reminder appears when signed pacts exist and no export has been made in 14 days.
