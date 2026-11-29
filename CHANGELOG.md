@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.1] - 2026-11-28
+
+### Changed
+- Cooling-off setting follows irrevocability: hidden ("Not applicable") when every article is irrevocable; relabelled "Cooling-off · other articles" with a scoped hint when some are.
+- Signing notice reflects irrevocable articles instead of implying everything can be amended.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

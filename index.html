@@ -776,8 +776,13 @@ function viewEdit(p){
       fT('stakes.forfeit', 'If broken, I will…', p.stakes.forfeit, 'donate $100 to a cause I can’t stand') + '</div>' +
     '<div class="sec"><div class="sec-h">IV · Safeguards</div>' +
       '<div class="g2">' + fI('reviewDate', 'Review date', p.reviewDate, 'date') +
-      '<label class="fld"><span class="lbl">Cooling-off for changes</span><select data-f="coolingOff">' + COOL.map(function(c){ return '<option value="' + c[0] + '"' + (p.coolingOff === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>' +
-      '<p class="hint">Amending or releasing a signed pact requires a request, then this waiting period. Friction against 11 pm decisions.</p>' +
+      (allIrrev(p)
+        ? '<div class="fld"><span class="lbl">Cooling-off</span><p class="hint" style="margin:10px 0 0">Not applicable.</p></div></div>' +
+          '<p class="hint">Every article is irrevocable, so nothing in this pact can be amended or released — there’s nothing to wait out.</p>'
+        : '<label class="fld"><span class="lbl">' + (anyIrrev(p) ? 'Cooling-off · other articles' : 'Cooling-off for changes') + '</span><select data-f="coolingOff">' + COOL.map(function(c){ return '<option value="' + c[0] + '"' + (p.coolingOff === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>' +
+          '<p class="hint">' + (anyIrrev(p)
+            ? 'Applies only to articles not marked irrevocable: amending them requires a request, then this waiting period. Irrevocable articles have no waiting period because they have no exit.'
+            : 'Amending or releasing a signed pact requires a request, then this waiting period. Friction against 11 pm decisions.') + '</p>') +
       fI('witness.name', 'Witness (optional)', p.witness.name, 'text', 'Someone who knows about this') +
       '<p class="hint">A named witness can co-sign on this device. Telling one real person is the strongest stake there is.</p></div>' +
     '<div class="sec"><div class="sec-h">V · Sealed Letter <small>optional</small></div>' +
@@ -791,7 +796,9 @@ function viewSign(p){
   var w = (p.witness.name || '').trim();
   return viewEdit(p) + '<div class="ov" id="ov"><div class="ov-card"><div class="ov-h">Execution<span class="sp"></span><button class="btn ghost sm" data-act="cancelsign">Back to draft</button></div>' +
     '<div class="sign-grid"><div>' + docHTML(p) + '</div><div>' +
-    '<p class="mute" style="margin-bottom:14px">Read it once more. Once sealed, the terms change only by formal amendment' + (p.coolingOff ? ', after a ' + coolLabel(p.coolingOff) + ' cooling-off period' : '') + '. The seal is a fingerprint of the exact text — any later edit will show.</p>' +
+    '<p class="mute" style="margin-bottom:14px">Read it once more. ' + (allIrrev(p)
+      ? 'Once sealed, these terms can never change.'
+      : (anyIrrev(p) ? 'Once sealed, irrevocable articles can never change; the others' : 'Once sealed, the terms') + ' change only by formal amendment' + (p.coolingOff ? ', after a ' + coolLabel(p.coolingOff) + ' cooling-off period' : '') + '.') + ' The seal is a fingerprint of the exact text — any later edit will show.</p>' +
     '<label class="fld"><span class="lbl">Type your full name — must match “' + esc(p.party.trim()) + '”</span><input type="text" id="sgName" autocomplete="off" autocapitalize="words"></label>' +
     '<span class="lbl">Signature — draw with finger, pen, or mouse</span><div class="padwrap"><canvas id="padMe"></canvas><span class="padx">✕</span><div class="padline"></div><button class="btn sm" data-act="padclear" data-pad="me">Clear</button></div>' +
     (w ? '<span class="lbl">Witness — ' + esc(w) + ' (optional; leave blank to name only)</span><div class="padwrap sm"><canvas id="padWit"></canvas><span class="padx">✕</span><div class="padline"></div><button class="btn sm" data-act="padclear" data-pad="wit">Clear</button></div>' : '') +
