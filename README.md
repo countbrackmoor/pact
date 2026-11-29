@@ -10,6 +10,7 @@ Draft, sign, and seal a personal contract with yourself. Track it after signing.
 - **Seal:** SHA-256 of the canonical terms (WebCrypto; FNV-1a fallback, labelled). "Verify seal" detects any later edit.
 - **Ledger:** streaks for Quit, per-period quotas for Habit/Limit, due/achieved for Start/Deadline. Logging never touches the seal.
 - **Amend / release:** formal request, then a cooling-off period (0h / 24h / 72h / 7d / 30d). Prior versions are archived and viewable.
+- **Irrevocable articles:** optional per article. Once sealed they can never be amended, released, or removed; amendments carry them forward locked, and the pact can't be released while one stands. A lapse protocol is required.
 - **Sealed letter:** hidden until the review date.
 - **Export:** Print / Save as PDF (print stylesheet), calendar `.ics` of key dates, JSON backup / import.
 

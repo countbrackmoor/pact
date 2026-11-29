@@ -195,6 +195,14 @@ details[open] summary{color:var(--gold);margin-bottom:8px}
 .padwrap .btn{position:absolute;right:8px;top:8px;background:rgba(242,233,214,.9);color:var(--ink);border-color:rgba(29,24,19,.3)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:17.5px;margin:6px 0 16px;cursor:pointer}
 .chk input{width:20px;height:20px;margin-top:3px;accent-color:#7d1d1d;flex:none}
+.lock{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#e08a7a;border:1px solid #5b1a1a;padding:2px 6px;white-space:nowrap}
+.clause.locked{border-color:#5b1a1a;background:#140d0b}
+.locked-body p{font-size:17px;margin-bottom:8px}
+.locked-body .why,.locked-body .slip{color:var(--muted);font-size:16px}
+.irrev{display:flex;gap:10px;align-items:flex-start;font-size:16.5px;margin:2px 0 12px;cursor:pointer;color:var(--cream)}
+.irrev input{width:18px;height:18px;margin-top:3px;accent-color:#7d1d1d;flex:none}
+.irrev b{color:#e08a7a;font-weight:600}
+.doc .irr{font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--wax);border:1px solid rgba(125,29,29,.5);padding:1px 5px;margin-left:8px;vertical-align:3px}
 
 #toast{position:fixed;left:50%;bottom:26px;-webkit-transform:translate3d(-50%,20px,0);transform:translate3d(-50%,20px,0);background:#1f1a13;border:1px solid var(--gold);color:var(--cream);font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.08em;padding:11px 16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:90vw;text-align:center}
 #toast.on{opacity:1;-webkit-transform:translate3d(-50%,0,0);transform:translate3d(-50%,0,0)}
@@ -370,6 +378,21 @@ function clauseEnd(c){
   if (c.type === 'start') return c.on;
   return '';
 }
+/* irrevocable articles: never amended, released, or removed once sealed */
+function isIrrev(c){ return !!c.irrevocable; }
+function anyIrrev(p){ return p.clauses.some(isIrrev); }
+function allIrrev(p){ return p.clauses.length > 0 && p.clauses.every(isIrrev); }
+function irrevArts(p){ var a = []; p.clauses.forEach(function(c, i){ if (c.irrevocable) a.push(roman(i + 1)); }); return a; }
+function listArts(a){ return a.length === 1 ? 'Article ' + a[0] : 'Articles ' + a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function priorLocked(p, c){
+  if (p.status !== 'draft' || !p.history.length) return false;
+  var prev = (p.history[p.history.length - 1].terms || {}).clauses || [];
+  return prev.some(function(x){ return x.id === c.id && x.irrevocable; });
+}
+function canFulfil(p){
+  var t = todayISO();
+  return !p.clauses.some(function(c){ if (!c.irrevocable) return false; var e = clauseEnd(c); return !e || e > t; });
+}
 function clauseComplete(c){
   var s = (c.subject || '').trim().length > 0;
   switch (c.type) {
@@ -454,7 +477,7 @@ function docHTML(p, o){
   var title = esc((p.title || '').trim() || 'A Personal Pact');
   var signedOn = p.signedAt ? fmtD(isoOf(new Date(p.signedAt))) : '';
   var arts = p.clauses.map(function(c, i){
-    return '<li><div class="art-n">Article ' + roman(i + 1) + '</div><p>' + clauseSentence(c) + '</p>' +
+    return '<li><div class="art-n">Article ' + roman(i + 1) + (c.irrevocable ? '<span class="irr">Irrevocable</span>' : '') + '</div><p>' + clauseSentence(c) + '</p>' +
       ((c.why || '').trim() ? '<p class="why">Whereas ' + esc(c.why.trim()) + '</p>' : '') +
       ((c.slip || '').trim() ? '<p class="slip"><span>Lapse protocol —</span> ' + esc(c.slip.trim()) + '</p>' : '') + '</li>';
   }).join('') || '<li class="empty">No articles yet.</li>';
@@ -463,9 +486,16 @@ function docHTML(p, o){
     '<h2>Stakes</h2>' +
     ((st.reward || '').trim() ? '<p><b>If honored,</b> ' + esc(st.reward.trim()) + '</p>' : '') +
     ((st.forfeit || '').trim() ? '<p><b>If broken,</b> ' + esc(st.forfeit.trim()) + '</p>' : '') : '';
-  var terms = '<h2>Terms</h2><p>' + (p.coolingOff > 0
-    ? 'This pact may be amended or released only by formal request, followed by a cooling-off period of <b>' + coolLabel(p.coolingOff) + '</b>. Impulse is not grounds.'
-    : 'This pact may be amended or released at any time by formal request.') + '</p>' +
+  var ia = irrevArts(p), allI = allIrrev(p);
+  var irrTxt = ia.length ? '<p>' + listArts(ia) + (ia.length === 1 ? ' is' : ' are') + ' <b>irrevocable</b>: ' + (ia.length === 1 ? 'it' : 'they') + ' may never be amended, released, or removed, by request or otherwise. A lapse is answered by the lapse protocol, never by renegotiation.</p>' : '';
+  var coolTxt = allI ? '' : '<p>' + (ia.length
+    ? (p.coolingOff > 0
+        ? 'The other articles may be amended only by formal request, followed by a cooling-off period of <b>' + coolLabel(p.coolingOff) + '</b>. Impulse is not grounds.'
+        : 'The other articles may be amended at any time by formal request.') + ' The pact as a whole cannot be released while an irrevocable article stands.'
+    : (p.coolingOff > 0
+        ? 'This pact may be amended or released only by formal request, followed by a cooling-off period of <b>' + coolLabel(p.coolingOff) + '</b>. Impulse is not grounds.'
+        : 'This pact may be amended or released at any time by formal request.')) + '</p>';
+  var terms = '<h2>Terms</h2>' + irrTxt + coolTxt +
     (p.reviewDate ? '<p>The Undersigned shall review this pact on ' + D(p.reviewDate) + '.</p>' : '') +
     ((p.letter || '').trim() ? '<p>A sealed letter from the Undersigned to the Undersigned is appended, to be opened ' + (p.reviewDate ? 'on ' + D(p.reviewDate) : 'at review') + '.</p>' : '');
   function sigBlock(name, img, at, cap){
@@ -508,12 +538,18 @@ function lint(p){
     if (startD && startD < todayISO()) out.push(['note', A + ' starts in the past (' + fmtShort(startD) + '). Backdating is allowed, but the ledger will count from then.']);
     if ((c.type === 'quit' || c.type === 'limit') && MED.test(c.subject || '')) out.push(['warn', A + ': stopping alcohol or certain medications abruptly can cause dangerous withdrawal. Ask a doctor about tapering before this takes effect.']);
     if (c.type === 'deadline' && c.by && c.by < todayISO()) out.push(['err', A + ': deadline is already past.']);
+    if (c.irrevocable) {
+      if (!(c.slip || '').trim()) out.push(['err', A + ' is irrevocable but has no lapse protocol. A slip can never be renegotiated, so decide now what happens after one.']);
+      if ((c.type === 'quit' || c.type === 'limit') && MED.test(c.subject || '')) out.push(['warn', A + ' is irrevocable: if a doctor later changes the taper plan, this article can’t follow. Set its dates only once that plan is settled.']);
+    }
   });
   if (p.clauses.length >= 5) out.push(['warn', p.clauses.length + ' articles. Commitments compete for the same willpower; fewer kept terms beat many broken ones.']);
   if (!p.reviewDate) out.push(['warn', 'No review date. Pacts without a checkpoint drift.']);
   else if (p.reviewDate <= todayISO()) out.push(['err', 'Review date must be in the future.']);
   if ((p.letter || '').trim() && !p.reviewDate) out.push(['err', 'A sealed letter needs a review date to open on.']);
-  if (p.coolingOff === 0) out.push(['note', 'No cooling-off period — you can amend on impulse.']);
+  var fresh = p.clauses.filter(function(c, i){ return c.irrevocable && !priorLocked(p, c); });
+  if (fresh.length) out.push(['warn', 'Irrevocable articles can’t be corrected after sealing — not even a typo. Read them twice.']);
+  if (p.coolingOff === 0 && !allIrrev(p)) out.push(['note', 'No cooling-off period — you can amend on impulse.']);
   if (!(p.stakes.reward || '').trim() && !(p.stakes.forfeit || '').trim()) out.push(['note', 'No stakes. Optional, but a concrete consequence adds weight.']);
   if (!out.filter(function(x){ return x[0] === 'err'; }).length) out.unshift(['ok', 'Ready to sign.']);
   return out;
@@ -651,7 +687,7 @@ function viewHome(){
         : (p.status === 'fulfilled' ? 'Fulfilled ' : 'Released ') + fmtShort(isoOf(new Date(p.closedAt)));
       return '<button class="pcard" data-act="open" data-id="' + p.id + '">' + sealSVG(p.seal, initials(p.party), 62) +
         '<div><span class="chip ' + p.status + '">' + p.status + '</span><h3>' + esc((p.title || '').trim() || 'Untitled pact') + '</h3>' +
-        '<div class="meta">' + plural(p.clauses.length, 'article') + ' · ' + meta + '</div></div></button>';
+        '<div class="meta">' + plural(p.clauses.length, 'article') + ' · ' + meta + (anyIrrev(p) && p.status === 'signed' ? ' · Irrevocable' : '') + '</div></div></button>';
     }).join('') + '</div></div>';
   }
   return backupBanner() +
@@ -666,7 +702,14 @@ function fI(k, label, val, type, ph, attr){
 function fT(k, label, val, ph){
   return '<label class="fld"><span class="lbl">' + label + '</span><textarea data-f="' + k + '" placeholder="' + esc(ph || '') + '">' + esc(val || '') + '</textarea></label>';
 }
-function clauseForm(c, i, n){
+function clauseForm(c, i, n, p){
+  if (p && priorLocked(p, c)) {
+    return '<div class="clause locked"><div class="cl-h"><span class="art">Article ' + roman(i + 1) + '</span><span class="lock">Irrevocable · sealed in version ' + roman(p.version - 1) + '</span></div>' +
+      '<div class="locked-body"><p>' + clauseSentence(c) + '</p>' +
+      ((c.why || '').trim() ? '<p class="why">Whereas ' + esc(c.why.trim()) + '</p>' : '') +
+      ((c.slip || '').trim() ? '<p class="slip">Lapse protocol — ' + esc(c.slip.trim()) + '</p>' : '') + '</div>' +
+      '<p class="hint">Carried forward word for word. This article can never be edited or removed.</p></div>';
+  }
   function f(k, label, type, ph, attr){
     return '<label class="fld"><span class="lbl">' + label + '</span><input type="' + (type || 'text') + '" data-cf="' + k + '" data-cid="' + c.id + '" value="' + esc(c[k] == null ? '' : c[k]) + '" placeholder="' + esc(ph || '') + '" ' + (attr || '') + '></label>';
   }
@@ -714,17 +757,19 @@ function clauseForm(c, i, n){
     '<button class="icon x" data-act="rmc" data-cid="' + c.id + '" aria-label="Remove">✕</button></div>' +
     '<p class="hint">' + TYPES[c.type].hint + '</p>' + b +
     '<div class="extra">' + ta('why', 'Whereas (why this matters — optional)', 'my resting heart rate is embarrassing') +
-    ta('slip', 'Lapse protocol (optional)', 'One slip is not a breach. Log it, tell someone, resume the next day.') + '</div></div>';
+    ta('slip', c.irrevocable ? 'Lapse protocol (required for irrevocable)' : 'Lapse protocol (optional)', 'One slip is not a breach. Log it, tell someone, resume the next day.') +
+    '<label class="irrev"><input type="checkbox" data-cf="irrevocable" data-cid="' + c.id + '" data-rr="1"' + (c.irrevocable ? ' checked' : '') + '><span><b>Irrevocable.</b> Once sealed, this article can never be amended, released, or removed — no request, no cooling-off, no exit.</span></label>' +
+    '</div></div>';
 }
 
 function viewEdit(p){
-  var amend = p.version > 1 ? '<div class="banner gold"><span class="mono">Amendment</span><span>Drafting version ' + roman(p.version) + '. Version ' + roman(p.version - 1) + ' is archived and its ledger carries forward.</span><span class="sp"></span><button class="btn sm" data-act="discard-amend">Discard amendment</button></div>' : '';
+  var amend = p.version > 1 ? '<div class="banner gold"><span class="mono">Amendment</span><span>Drafting version ' + roman(p.version) + '. Version ' + roman(p.version - 1) + ' is archived and its ledger carries forward.' + (p.clauses.some(function(c){ return priorLocked(p, c); }) ? ' Irrevocable articles are carried forward locked.' : '') + '</span><span class="sp"></span><button class="btn sm" data-act="discard-amend">Discard amendment</button></div>' : '';
   return amend + '<div class="split"><section>' +
     '<div class="sec"><div class="sec-h">I · The Parties</div>' +
       fI('title', 'Title of the pact', p.title, 'text', 'The Winter Accord') +
       fI('party', 'The Undersigned — your full name', p.party, 'text', 'Full legal-ish name', 'autocomplete="name"') + '</div>' +
     '<div class="sec"><div class="sec-h">II · Articles <small>one or many</small></div>' +
-      p.clauses.map(function(c, i){ return clauseForm(c, i, p.clauses.length); }).join('') +
+      p.clauses.map(function(c, i){ return clauseForm(c, i, p.clauses.length, p); }).join('') +
       '<div class="add">' + Object.keys(TYPES).map(function(k){ return '<button class="btn sm" data-act="addc" data-t="' + k + '">+ ' + TYPES[k].label + '</button>'; }).join('') + '</div></div>' +
     '<div class="sec"><div class="sec-h">III · Stakes <small>optional</small></div>' +
       fT('stakes.reward', 'If honored, I will…', p.stakes.reward, 'buy the good bike') +
@@ -738,7 +783,7 @@ function viewEdit(p){
     '<div class="sec"><div class="sec-h">V · Sealed Letter <small>optional</small></div>' +
       fT('letter', 'To yourself, opened on the review date', p.letter, 'Here’s what you were afraid of when you wrote this…') + '</div>' +
     '<div class="counsel" id="counsel">' + lintHTML(p) + '</div>' +
-    '<div class="row end"><button class="btn ghost danger" data-act="del">Delete draft</button><button class="btn gold" data-act="tosign">Proceed to signing →</button></div>' +
+    '<div class="row end">' + (p.version > 1 ? '' : '<button class="btn ghost danger" data-act="del">Delete draft</button>') + '<button class="btn gold" data-act="tosign">Proceed to signing →</button></div>' +
     '</section><section><div class="sticky"><span class="lbl">Live document</span><div id="docprev">' + docHTML(p) + '</div></div></section></div>';
 }
 
@@ -751,6 +796,7 @@ function viewSign(p){
     '<span class="lbl">Signature — draw with finger, pen, or mouse</span><div class="padwrap"><canvas id="padMe"></canvas><span class="padx">✕</span><div class="padline"></div><button class="btn sm" data-act="padclear" data-pad="me">Clear</button></div>' +
     (w ? '<span class="lbl">Witness — ' + esc(w) + ' (optional; leave blank to name only)</span><div class="padwrap sm"><canvas id="padWit"></canvas><span class="padx">✕</span><div class="padline"></div><button class="btn sm" data-act="padclear" data-pad="wit">Clear</button></div>' : '') +
     '<label class="chk"><input type="checkbox" id="sgOath"><span>I enter this pact freely, knowing it binds by honor alone.</span></label>' +
+    (anyIrrev(p) ? '<label class="chk"><input type="checkbox" id="sgIrrev"><span>I understand that <b>' + listArts(irrevArts(p)) + '</b> can never be amended, released, or removed — and that this pact can never be released while ' + (irrevArts(p).length === 1 ? 'it stands' : 'they stand') + '.</span></label>' : '') +
     '<div class="row end"><button class="btn wax" data-act="sign">Sign &amp; seal</button></div>' +
     '</div></div></div></div>';
 }
@@ -779,7 +825,7 @@ function viewLedger(p){
   }
   var cards = p.clauses.map(function(c, i){
     var s = clauseStatus(p, c);
-    return '<div class="lc ' + s.cls + '"><div class="lc-h"><span class="art">Art. ' + roman(i + 1) + '</span><span class="lc-t">' + TYPES[c.type].label + '</span></div>' +
+    return '<div class="lc ' + s.cls + '"><div class="lc-h"><span class="art">Art. ' + roman(i + 1) + '</span><span class="lc-t">' + TYPES[c.type].label + '</span>' + (c.irrevocable ? '<span class="lock">Irrevocable</span>' : '') + '</div>' +
       '<div class="lc-s">' + esc(clauseShort(c)) + '</div>' +
       '<div class="lc-big"><span class="n">' + s.big + '</span><span class="u">' + esc(s.unit) + '</span></div>' +
       (s.pct != null ? '<div class="bar"><i style="width:' + s.pct + '%"></i></div>' : '') +
@@ -804,8 +850,14 @@ function viewLedger(p){
   var hist = p.history.length ? '<details class="lc"><summary>Prior versions · ' + p.history.length + '</summary><div class="row">' + p.history.map(function(h, i){
     return '<button class="btn sm" data-act="viewver" data-i="' + i + '">Version ' + roman(h.version) + ' · ' + fmtShort(isoOf(new Date(h.signedAt))) + '</button>';
   }).join('') + '</div></details>' : '';
+  var canAmend = !allIrrev(p), canRelease = !anyIrrev(p), canFul = canFulfil(p);
+  var ia2 = irrevArts(p);
   var acts = live
-    ? '<div class="row" style="margin-top:6px">' + (p.pending ? '' : '<button class="btn" data-act="req" data-what="amend">Request amendment</button><button class="btn danger" data-act="req" data-what="release">Request release</button>') + '<button class="btn" data-act="fulfil">Declare fulfilled</button></div>'
+    ? '<div class="row" style="margin-top:6px">' + (p.pending ? '' :
+        (canAmend ? '<button class="btn" data-act="req" data-what="amend">Request amendment</button>' : '') +
+        (canRelease ? '<button class="btn danger" data-act="req" data-what="release">Request release</button>' : '')) +
+      (canFul ? '<button class="btn" data-act="fulfil">Declare fulfilled</button>' : '') + '</div>' +
+      (ia2.length ? '<p class="hint" style="margin-top:10px">' + listArts(ia2) + (ia2.length === 1 ? ' is' : ' are') + ' irrevocable. This pact can’t be released' + (canAmend ? '; other articles can still be amended.' : ' or amended.') + (canFul ? '' : ' It stays in force until every irrevocable term runs its course — for a perpetual term, that’s never.') + '</p>' : '')
     : '<div class="row" style="margin-top:6px"><button class="btn danger" data-act="del">Delete record</button></div>';
   var ov = '';
   if (view.ver != null && p.history[view.ver]) {
@@ -885,9 +937,13 @@ function onField(e){
     var idx = -1; p.clauses.forEach(function(c, i){ if (c.id === t.dataset.cid) idx = i; });
     if (idx < 0) return;
     var c = p.clauses[idx], k = t.dataset.cf, v = t.value;
+    if (priorLocked(p, c)) return;
     if (t.type === 'number') v = v === '' ? '' : Math.max(0, parseInt(v, 10) || 0);
-    if (k === 'type') {
+    if (k === 'irrevocable') {
+      if (t.checked) c.irrevocable = true; else delete c.irrevocable;
+    } else if (k === 'type') {
       var nc = newClause(v); nc.id = c.id; nc.why = c.why; nc.slip = c.slip;
+      if (c.irrevocable) nc.irrevocable = true;
       if (v === 'custom') nc.text = c.text || (c.subject ? clauseShort(c) : '');
       else nc.subject = c.subject || '';
       p.clauses[idx] = nc;
@@ -900,8 +956,8 @@ function onField(e){
   } else return;
   touch(p); save(); refreshLive(p);
 }
-app.addEventListener('input', function(e){ if (e.target.tagName !== 'SELECT') onField(e); });
-app.addEventListener('change', function(e){ if (e.target.tagName === 'SELECT' || e.target.type === 'date') onField(e); });
+app.addEventListener('input', function(e){ if (e.target.tagName !== 'SELECT' && e.target.type !== 'checkbox') onField(e); });
+app.addEventListener('change', function(e){ if (e.target.tagName === 'SELECT' || e.target.type === 'date' || (e.target.type === 'checkbox' && e.target.dataset.cf)) onField(e); });
 
 app.addEventListener('click', function(e){
   var el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
@@ -913,6 +969,7 @@ app.addEventListener('click', function(e){
     case 'addc': p.clauses.push(newClause(el.dataset.t)); touch(p); save(); render(); setTimeout(function(){ var cs = document.querySelectorAll('.clause'); var last = cs[cs.length - 1]; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); var inp = last.querySelector('input,textarea'); if (inp) inp.focus({ preventScroll: true }); } }, 30); break;
     case 'rmc': {
       var c0 = p.clauses.filter(function(c){ return c.id === el.dataset.cid; })[0];
+      if (c0 && priorLocked(p, c0)) { toast('Irrevocable articles can’t be removed.'); return; }
       var hasText = c0 && ((c0.subject || c0.text || c0.why || c0.slip || '').trim());
       if (hasText && !confirm('Remove this article?')) return;
       p.clauses = p.clauses.filter(function(c){ return c.id !== el.dataset.cid; }); touch(p); save(); keepScroll(render); break;
@@ -923,6 +980,8 @@ app.addEventListener('click', function(e){
       var tmp = p.clauses[i]; p.clauses[i] = p.clauses[j]; p.clauses[j] = tmp; touch(p); save(); keepScroll(render); break;
     }
     case 'del':
+      if (p.status === 'draft' && p.version > 1) { toast('This is an amendment. Use Discard amendment instead.'); return; }
+      if (p.status === 'signed') return;
       if (!confirm(p.status === 'draft' ? 'Delete this draft permanently?' : 'Delete this closed pact and its full record? This cannot be undone.')) return;
       store.pacts = store.pacts.filter(function(x){ return x.id !== p.id; }); save(); go('home'); break;
     case 'discard-amend': {
@@ -949,6 +1008,8 @@ app.addEventListener('click', function(e){
     case 'rmlog': if (!confirm('Delete this record entry?')) return; p.log = p.log.filter(function(l){ return l.id !== el.dataset.lid; }); save(); keepScroll(render); break;
     case 'req': {
       var what = el.dataset.what;
+      if (what === 'release' && anyIrrev(p)) { toast('This pact has irrevocable articles. It can’t be released.'); return; }
+      if (what === 'amend' && allIrrev(p)) { toast('Every article is irrevocable. Nothing can be amended.'); return; }
       if (p.coolingOff === 0) {
         if (!confirm(what === 'amend' ? 'Open this pact for amendment now?' : 'Release yourself from this pact now? It will be closed as released.')) return;
         p.pending = { action: what, at: new Date().toISOString() }; execPending(p); return;
@@ -963,6 +1024,7 @@ app.addEventListener('click', function(e){
       execPending(p); break;
     }
     case 'fulfil':
+      if (!canFulfil(p)) { toast('An irrevocable term is still running.'); return; }
       if (!confirm('Declare this pact fulfilled? It closes and becomes read-only.')) return;
       p.status = 'fulfilled'; p.closedAt = new Date().toISOString(); p.pending = null; save(); render(); toast('Fulfilled. Well kept.'); break;
     case 'openletter': letterOpen[p.id] = true; render(); break;
@@ -987,6 +1049,7 @@ function execPending(p){
     p.witness.sig = null; p.witness.at = null; p.pending = null; touch(p); save(); go('edit', p.id);
     toast('Version ' + roman(p.version - 1) + ' archived. Draft your amendment.');
   } else {
+    if (anyIrrev(p)) { p.pending = null; save(); render(); toast('Irrevocable articles stand. Release refused.'); return; }
     p.status = 'released'; p.closedAt = new Date().toISOString(); p.pending = null; touch(p); save(); render(); toast('Released. The record remains.');
   }
 }
@@ -996,6 +1059,7 @@ function doSign(p){
   if (normName(nm) !== normName(p.party)) { toast('Typed name must match “' + p.party.trim() + '”.'); $('#sgName').focus(); return; }
   if (!pads.me || pads.me.empty()) { toast('Draw your signature.'); return; }
   if (!$('#sgOath').checked) { toast('Affirm the oath to proceed.'); return; }
+  if ($('#sgIrrev') && !$('#sgIrrev').checked) { toast('Acknowledge the irrevocable articles to proceed.'); return; }
   var now = new Date().toISOString();
   p.signature = { name: p.party.trim(), img: pads.me.data(), at: now };
   if (pads.wit && !pads.wit.empty()) { p.witness.sig = pads.wit.data(); p.witness.at = now; }

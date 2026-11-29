@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-11-28
+
+### Added
+- Irrevocable articles: per-article checkbox. Once sealed, the article can never be amended, released, or removed.
+- Amendments carry irrevocable articles forward read-only ("sealed in version N"); they can't be edited, retyped, or deleted.
+- Release is unavailable while any irrevocable article stands; amendment is unavailable when every article is irrevocable; "Declare fulfilled" waits until every irrevocable term has ended (never, for perpetual terms).
+- Signing requires an extra acknowledgement naming the irrevocable articles.
+- Document marks irrevocable articles and states the terms in the Terms section; ledger cards show an Irrevocable tag.
+- Counsel: irrevocable articles require a lapse protocol (blocking); warns that sealed irrevocable text can't be corrected; warns about irrevocable medication/alcohol terms and taper plans.
+
+### Fixed
+- "Delete draft" during an amendment deleted the whole pact and its history. Amendment drafts now only offer "Discard amendment".
+
+### Notes
+- No schema change: `irrevocable` is an optional clause field, absent when false, so seals on existing pacts still verify.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added
