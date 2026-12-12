@@ -17,3 +17,7 @@ Draft, sign, and seal a personal contract with yourself. Track it after signing.
 ## Storage
 
 `localStorage` key `pact.store`, schema-versioned (`schema: 1`), migration in `migrate()`. No backend. A backup reminder appears when signed pacts exist and no export has been made in 14 days.
+
+## Icon
+
+`icons/icon.svg` is the source (signed contract with a red wax seal). The PNGs are renders of it: `apple-touch-icon.png` (180, iPhone Home Screen), `icon-192.png` and `icon-512.png`. Re-render them when the SVG changes.
